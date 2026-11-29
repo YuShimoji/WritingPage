@@ -2,17 +2,17 @@
 
 <!-- CURRENT_STATE_LIVE_START -->
 
-更新: 2026-11-15 / main へ docs スリム化を統合しブランチ整理、パステキスト操作を `RichTextPathTextActions.js`、ルビ/傍点操作を `RichTextRubyKentenActions.js`、DSL モーダルとブロック挿入を `RichTextDslActions.js` へ、リンク挿入を `RichTextLinkActions.js` へ切り出し（候補 `c61d9c0` の source には未反映）
+更新: 2026-11-30 / main・NarrativeGen連携・日記シーン・日常執筆候補の再開先を確認。
 
 ## いまいる場所
 
 | 観点 | 現在地 |
 | --- | --- |
 | MDプレビュー | 並べる配置をやめ、開いている間は執筆面と同じ位置・幅・文字組みで入れ替わる切り替え式にした（開く瞬間は同期描画、開いている間は次フレーム更新、`編集に戻る`で復帰）。プレビュー中は読み取り専用（2026-11-15 に本人が現状維持で確定）。あわせて下線の保存、ダークテーマの光彩・影、狭幅で非表示の3点を修正。リファクタは Turndown ルールを `RichTextTurndownRules.js` へ切り出し、傍点/ルビ変換を `ZWInlineHtmlPostMarkdown.applyKentenRuby` に一本化。関連E2E 251件・unit 56件・lint pass。記録は [`verification/2026-11-04/preview-effect-visibility.md`](verification/2026-11-04/preview-effect-visibility.md)。 |
-| Git / main | 修正source `c61d9c0d46c25b074bab963305f085bd5e837174` をmainへcommit/push済み。候補もこのclean sourceから生成。後続の技術結果追記はdocs-onlyで、最終HEADとremote parityはGitで読む。 |
+| Git / main | 履歴・Wiki修正の候補sourceは `c61d9c0`。main は後続の Rich Text 切り出しと NarrativeGen の変換器を含む。現在の先端とリモートとの差は Git で確認する。 |
 | ブランチ統一 (2026-11-15) | main = origin/main。docs スリム化 `52bfb8e` と参照切れ修正を ff 統合。旧 cascade / feature 系25本・`.windsurf` worktree 15本・stash 3件・リモート slim ブランチは、全 ref の bundle と未コミット差分・stash patch を `D:\AI-Runs\WritingPageemoved61115\`（`all-refs.bundle` + `refs.txt`）へ退避してから削除。残りは `codex/*`（ローカル2本・リモート4本。10月候補で一部のみ採用）と、その worktree `D:\AI-Runs\WritingPage\worktree-2966f3-20261005`。 |
 | リファクタ (2026-11-15) | `editor-wysiwyg.js` のパステキスト操作 約280行を `js/modules/editor/RichTextPathTextActions.js` へ移動（メソッド名・挙動は不変、プロトタイプへ差し込み）。lint・unit 56・関連E2E 74件 pass。 |
-| 別端末での再開 | `git fetch && git switch main && git pull --ff-only` で `git rev-list --left-right --count origin/main...main` が `0 0` を確認 → `npm ci` → `npm run lint:js:check` / `npm run test:unit`（56件）/ `npx playwright test e2e/dsl-insertion-gui.spec.js e2e/wysiwyg-editor.spec.js e2e/pathtext-handles.spec.js`（74件）。実行コードを変えたら `npm run build`（OPERATOR_WORKFLOW）。読み順は本ファイル → INVARIANTS → INTERACTION_NOTES。 |
+| 別端末での再開 | `git fetch origin` → 対象ブランチへ切り替え → `git pull --ff-only`。[README](../README.md) の Node/npm 要件で `npm ci` → `npm run dev`。main の初回確認は `npm run test:smoke` と `node --test test/narrative-screen-bridge.test.js`。 |
 | この端末だけにあるもの | 退避物 `D:\AI-Runs\WritingPageemoved61115\`（旧ブランチ25本の bundle・未コミット差分・stash patch）と `output/electron-candidates/c61d9c0.../`（候補exe）は git に無く、他端末からは見えない。旧ブランチの内容が要るときはこの端末で `git fetch <bundle> <ref>`。 |
 | 今回見送った範囲 | ①`codex/*` の未採用差分は丸ごと merge しない（`codex/rich-editor-control-friction` の toolbar 配置・リンク affordance は本文/CSS/E2E のみ移植済み、CI binding=`codex/release-ci-evidence-binding`、release identity=`codex/release-candidate-identity-b02ceb1`）。②追加の大規模分割（下表）は未着手。③本ファイルの Historical 節は 2026-11-15 の本人承認で削除済み（1287行/178663B→44行/7734B。原本は D:\AI-Runs\WritingPageemoved61115-current-state\、git 履歴にも残る）。④リファクタの Electron 実機確認と E2E 全件は未実行（CI 側で確認）。ブラウザ実画面ではツールバー配置・リンクモーダル・ルビを確認済み、傍点は未確認。 |
 | 今回の製品修正 | 初回入力が履歴に確定する前のUndo不発と、Undo後の新規入力を古いRedo分岐が上書きする問題をブラウザで再現。`js/editor-wysiwyg.js` の履歴確定順序だけを修正。 |
@@ -28,17 +28,16 @@
 前候補の[技術確認](verification/2026-11-02/ci-package-verification.md)と、
 [Wikiの仕様・画面確認](verification/2026-11-02/wiki-requirements-verification.md)は各sourceの記録として保持する。
 
-## NarrativeGen連携の再開
+## 作業別の再開先
 
-WritingPageの `main` に、原稿とSP-WP-001 0.2を相互に変換し、SP-SCREEN-001 v1の画面フレームをReader用Markdownにする[変換器](../js/modules/narrative/NarrativeScreenBridge.js)と[共有試験データ](../test/fixtures/narrativegen/README.md)を収録した。変換試験は `node --test test/narrative-screen-bridge.test.js`。原稿の取り込み・書き出しと再生オーバーレイをつなぐアプリ内の入口は未接続。
+| 作業 | 再開先と最初の確認 |
+| --- | --- |
+| 通常の保守 | `main`。SP-WP-001 0.2の相互変換とSP-SCREEN-001 v1のReader用Markdown変換器を収録。アプリ内の入出力・再生操作は連携ブランチにある。 |
+| NarrativeGen連携 | [`origin/writingpage-narrativegen-connection`](https://github.com/YuShimoji/WritingPage/blob/0d2343f680b62712bc8406486a0f2065d6ffb4d3/docs/CURRENT_STATE.md)。Documentsの原稿入出力と、F2から「藍布の耳」の再生記録を開く手順を確認する。 |
+| 日記シーンと表示設定 | [`origin/feat/play-diary-scenes`](https://github.com/YuShimoji/WritingPage/blob/3245489957e96f406d89a71a47cf29f8b1ed8ff1/docs/CURRENT_STATE.md)。このブランチの起動手順で日記サンプルと表示設定を開く。 |
+| 日常執筆版 | [`origin/feature/daily-writing-candidate`](https://github.com/YuShimoji/WritingPage/blob/e66e74f2c4eb35e724129711ece44c3ad0e23747/docs/CURRENT_STATE.md)。候補のsourceとWindowsの隔離プロファイルを照合して受入へ進む。 |
 
-1. 以下で「藍布の耳」の固定経路をMarkdownにする。試験用の新規原稿にMarkdown本文として貼り、通常の「Reader を開く」から再生オーバーレイを開く。話者とプレイヤーの吹き出し、場所、手帳、結末を照合し、「編集に戻る」まで確認する。
-
-   ```powershell
-   node -p 'require("./js/modules/narrative/NarrativeScreenBridge.js").framesToMarkdown(require("./test/fixtures/narrativegen/screen-route-blue-selvedge.json").frames)'
-   ```
-
-2. WritingPage側は既存の原稿入出力へ0.2変換を接続し、フレームの閲覧に再生オーバーレイを使う。正常なサンプルで本文・話者・章リンクが保存後に開き直せること、互換エラー・重複IDでは書き込まないこと、変換時の警告が見えることを確認する。NarrativeGen Studio側は同じ0.2ファイルを扱う入口を担当する。契約・共通の完了条件は[NarrativeGenの申し送り](https://github.com/YuShimoji/NarrativeGen/blob/main/HANDOVER.md#unitychatnovelgamewritingpageとの接続)。
+別ブランチの実装・画面検証は各リンク先の版に対応する。mainで確認した範囲は Web の起動スモークと NarrativeGen 変換6件。
 
 ## 次に推奨する作業
 
