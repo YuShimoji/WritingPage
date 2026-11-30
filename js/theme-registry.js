@@ -27,17 +27,17 @@
       id: 'light',
       labelKey: 'THEME_NAME_LIGHT',
       fallbackLabel: 'ライト',
-      colors: { bgColor: '#ffffff', textColor: '#333333' },
-      uiColors: { bgColor: '#ffffff', textColor: '#333333' },
-      editorColors: { bgColor: '#ffffff', textColor: '#333333' }
+      colors: { bgColor: '#fbf9f4', textColor: '#2a2926' },
+      uiColors: { bgColor: '#f4f1ea', textColor: '#2a2926' },
+      editorColors: { bgColor: '#fbf9f4', textColor: '#2a2926' }
     },
     {
       id: 'dark',
       labelKey: 'THEME_NAME_DARK',
       fallbackLabel: 'ダーク',
-      colors: { bgColor: '#1e1e1e', textColor: '#cccccc' },
-      uiColors: { bgColor: '#1e1e1e', textColor: '#cccccc' },
-      editorColors: { bgColor: '#1e1e1e', textColor: '#cccccc' }
+      colors: { bgColor: '#1f2220', textColor: '#e3e2dc' },
+      uiColors: { bgColor: '#191c1a', textColor: '#e3e2dc' },
+      editorColors: { bgColor: '#1f2220', textColor: '#e3e2dc' }
     },
     {
       id: 'night',
@@ -51,9 +51,9 @@
       id: 'sepia',
       labelKey: 'THEME_NAME_SEPIA',
       fallbackLabel: 'セピア',
-      colors: { bgColor: '#f4ecd8', textColor: '#5b4636' },
-      uiColors: { bgColor: '#f4ecd8', textColor: '#5b4636' },
-      editorColors: { bgColor: '#f4ecd8', textColor: '#5b4636' }
+      colors: { bgColor: '#f6efe0', textColor: '#3d3124' },
+      uiColors: { bgColor: '#eee6d5', textColor: '#3d3124' },
+      editorColors: { bgColor: '#f6efe0', textColor: '#3d3124' }
     },
     {
       id: 'high-contrast',
@@ -132,7 +132,7 @@
         return { bgColor: EXTRA_THEMES[id].bgColor, textColor: EXTRA_THEMES[id].textColor };
       }
       // フォールバック: light
-      return { bgColor: '#ffffff', textColor: '#333333' };
+      return { bgColor: '#fbf9f4', textColor: '#2a2926' };
     },
 
     /**

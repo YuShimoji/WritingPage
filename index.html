@@ -51,6 +51,8 @@
   <link rel="stylesheet" href="css/editor-decorations.css" />
   <link rel="stylesheet" href="css/theme-transition.css" />
   <link rel="stylesheet" href="css/dock-panel.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/workbench-shell.css" />
   <script>
     // フォント読み込み: ローカル優先、失敗時のみ Google Fonts へフォールバック
     (function () {
@@ -123,6 +125,42 @@
     aria-expanded="false" aria-controls="sidebar" title="サイドバー（左端ホバー・Alt+1 等）">
     <span class="zw-offscreen-sidebar-toggle__ph" aria-hidden="true"></span>
   </button>
+  <header id="zw-slim-header" class="zw-slim-header" role="banner" aria-label="ワークベンチヘッダー">
+    <div class="zw-header-left">
+      <button type="button" id="zw-header-left-toggle" class="zw-header-btn zw-header-btn--icon" title="左ナビ（文書・章）を開閉" aria-label="左ナビを開閉" aria-expanded="false" aria-controls="sidebar">
+        <i data-lucide="panel-left" aria-hidden="true"></i>
+      </button>
+      <div id="zw-header-breadcrumb" class="zw-header-breadcrumb">
+        <span id="zw-breadcrumb-doc" class="zw-breadcrumb-doc">無題</span>
+        <span class="zw-breadcrumb-sep" aria-hidden="true">/</span>
+        <span id="zw-breadcrumb-chapter" class="zw-breadcrumb-chapter">本文</span>
+      </div>
+    </div>
+    <div class="zw-header-controls">
+      <button type="button" id="zw-header-wiki-btn" class="zw-header-btn" title="Story Wiki を開く" aria-label="Story Wiki を開く" aria-pressed="false">
+        <i data-lucide="book-open" aria-hidden="true"></i>
+        <span class="zw-header-btn__label">Story Wiki</span>
+      </button>
+      <button type="button" id="zw-header-inspector-btn" class="zw-header-btn" title="章情報・メタ・リンク" aria-label="章情報を開く" aria-pressed="false">
+        <i data-lucide="info" aria-hidden="true"></i>
+        <span class="zw-header-btn__label">章情報</span>
+      </button>
+      <button type="button" id="zw-header-reader-btn" class="zw-header-btn" title="Reader（読者視点確認）" aria-label="Reader を開く">
+        <i data-lucide="eye" aria-hidden="true"></i>
+        <span class="zw-header-btn__label">Reader</span>
+      </button>
+      <button type="button" id="zw-header-palette-btn" class="zw-header-btn" title="コマンドパレット (F2)" aria-label="コマンドパレットを開く">
+        <span class="zw-header-kbd">F2</span>
+      </button>
+      <button type="button" id="zw-header-zen-btn" class="zw-header-btn zw-header-btn--icon" title="没入モード (Alt+Shift+Z)" aria-label="没入モードを切り替え" aria-pressed="false">
+        <i data-lucide="maximize-2" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="zw-header-settings-btn" class="zw-header-btn zw-header-btn--icon" title="設定 (Ctrl+,)" aria-label="設定を開く">
+        <i data-lucide="settings" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+  <button type="button" id="zw-zen-exit-btn" class="zw-zen-exit-btn" aria-label="没入モードを解除">没入を解除 (Esc)</button>
   <div class="app-container">
     <!-- 左ドックパネル (SP-076) -->
     <aside class="dock-panel-left" id="dock-panel-left" role="complementary" aria-label="左パネル">
@@ -411,6 +449,21 @@
         </div>
       </div>
     </main>
+    <div id="zw-right-pane-resize" class="zw-right-pane-resize" role="separator" aria-orientation="vertical" aria-label="右参照ペインの幅を調整"></div>
+    <aside id="zw-right-pane" class="zw-right-pane" role="complementary" aria-label="右参照ペイン" aria-hidden="true">
+      <div class="zw-right-pane__header">
+        <div class="zw-right-pane__tabs" role="tablist" aria-label="参照タブ">
+          <button type="button" role="tab" class="zw-right-tab" data-zw-rtab="wiki" aria-selected="true">Story Wiki</button>
+          <button type="button" role="tab" class="zw-right-tab" data-zw-rtab="inspector" aria-selected="false">章情報</button>
+          <button type="button" role="tab" class="zw-right-tab" data-zw-rtab="outline" aria-selected="false">アウトライン</button>
+        </div>
+        <div class="zw-right-pane__actions">
+          <button type="button" id="zw-right-expand-wiki" class="zw-right-expand-btn" title="Story Wiki を広い画面で開く">広く開く</button>
+          <button type="button" id="zw-right-close" class="zw-right-close-btn" title="右参照ペインを閉じる" aria-label="右参照ペインを閉じる">&#x2715;</button>
+        </div>
+      </div>
+      <div id="zw-right-pane-body" class="zw-right-pane__body"></div>
+    </aside>
     <!-- メインハブ用スロット（Focus では非表示。Alt+W / 上端エッジホバー / コマンドパレットから開く） -->
     <button id="show-toolbar" class="show-toolbar-fab" type="button"
       aria-label="クイックツールパネルを開く" title="クイックツール (Alt+W)">
@@ -594,6 +647,7 @@
   <script defer src="js/electron-bridge.js"></script>
   <script defer src="js/floating-memo-field.js"></script>
   <script defer src="js/app.js"></script>
+  <script defer src="js/workbench-shell.js"></script>
   <script defer src="js/design-cockpit.js"></script>
   <!-- Lucide Icons -->
   <script defer src="vendor/lucide.min.js"></script>

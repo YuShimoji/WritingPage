@@ -20,10 +20,10 @@ const DEFAULT_SETTINGS = {
     fontFamily: '"Noto Serif JP", serif',
     fontSize: 16,
     uiFontSize: 16,
-    editorFontSize: 16,
-    lineHeight: 1.45,
-    bgColor: '#1e1e1e',
-    textColor: '#cccccc',
+    editorFontSize: 17,
+    lineHeight: 1.85,
+    bgColor: '#1f2220',
+    textColor: '#e3e2dc',
     // カスタムカラーを適用するか（true のときだけCSS変数を上書き）
     useCustomColors: false,
     // ツールバー（文字数バー含む）の表示状態（初回は非表示）

@@ -19,7 +19,7 @@ test.describe('テーマ切り替え機能', () => {
     const bgColor = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim()
     );
-    expect(bgColor).toBe('#1e1e1e');
+    expect(bgColor).toBe('#1f2220');
   });
 
   test('トップ固定のテーマボタンに依存せず Theme API で切り替えられる', async ({ page }) => {
@@ -84,11 +84,11 @@ test.describe('テーマ切り替え機能', () => {
       };
     });
 
-    expect(cssVars.bgColor).toBe('#1e1e1e');
-    expect(cssVars.textColor).toBe('#d4d4d4');
-    expect(cssVars.sidebarBg).toBe('#181818');
-    expect(cssVars.toolbarBg).toBe('#1c1c1c');
-    expect(cssVars.borderColor).toBe('#3a3a3a');
+    expect(cssVars.bgColor).toBe('#1f2220');
+    expect(cssVars.textColor).toBe('#e3e2dc');
+    expect(cssVars.sidebarBg).toBe('#191c1a');
+    expect(cssVars.toolbarBg).toBe('#151716');
+    expect(cssVars.borderColor).toBe('#2e322f');
   });
 
   test('ライトモードのCSS変数が正しく適用される', async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe('テーマ切り替え機能', () => {
       };
     });
 
-    expect(cssVars.bgColor).toBe('#ffffff');
-    expect(cssVars.textColor).toBe('#333333');
+    expect(cssVars.bgColor).toBe('#fbf9f4');
+    expect(cssVars.textColor).toBe('#2a2926');
   });
 });

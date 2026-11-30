@@ -79,6 +79,43 @@
       }
     },
     {
+      id: 'workbench-toggle-zen',
+      label: '没入モードを切り替え',
+      description: 'ヘッダーと左右ペインを隠して執筆面に集中する',
+      keywords: '没入 集中 zen immersion フル',
+      shortcut: 'Alt+Shift+Z',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleZenMode === 'function') {
+          window.ZWWorkbenchShell.toggleZenMode();
+        }
+      }
+    },
+    {
+      id: 'workbench-right-wiki',
+      label: '右参照ペイン: Story Wiki を開く / 閉じる',
+      description: '右ペインで Story Wiki を参照する',
+      keywords: 'wiki story 右ペイン 設定資料 参照',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleRightPane === 'function') {
+          window.ZWWorkbenchShell.toggleRightPane('wiki');
+        }
+      }
+    },
+    {
+      id: 'workbench-right-inspector',
+      label: '右参照ペイン: 章情報を開く / 閉じる',
+      description: '章メタ (stageId / archetype / place) とリンクを確認する',
+      keywords: '章情報 メタ inspector narrativegen stageId',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleRightPane === 'function') {
+          window.ZWWorkbenchShell.toggleRightPane('inspector');
+        }
+      }
+    },
+    {
       id: 'toggle-toolbar',
       label: 'コマンドパレットを開く',
       description: '旧ツールバー互換コマンド。現在はコマンドパレットを開く',

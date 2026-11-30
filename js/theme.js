@@ -5,10 +5,10 @@ class ThemeManager {
     this.themeColors = (window.ThemeRegistry && typeof window.ThemeRegistry.toThemeColorsMap === 'function')
       ? window.ThemeRegistry.toThemeColorsMap()
       : {
-          light: { bgColor: '#ffffff', textColor: '#333333' },
-          dark: { bgColor: '#1e1e1e', textColor: '#cccccc' },
+          light: { bgColor: '#fbf9f4', textColor: '#2a2926' },
+          dark: { bgColor: '#1f2220', textColor: '#e3e2dc' },
           night: { bgColor: '#262626', textColor: '#e5e5e5' },
-          sepia: { bgColor: '#f4ecd8', textColor: '#5b4636' },
+          sepia: { bgColor: '#f6efe0', textColor: '#3d3124' },
           'high-contrast': { bgColor: '#000000', textColor: '#ffffff' },
           solarized: { bgColor: '#fdf6e3', textColor: '#586e75' }
         };

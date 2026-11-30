@@ -370,10 +370,17 @@
     setupWindowControlsReveal();
     setupWindowControls();
 
-    /* ---------- Double-click toolbar to maximize/restore ---------- */
+    /* ---------- Double-click toolbar / slim header to maximize/restore ---------- */
     const toolbar = document.querySelector('.toolbar');
     if (toolbar) {
         toolbar.addEventListener('dblclick', (e) => {
+            if (e.target.closest('button, input, select, a, [contenteditable]')) return;
+            api.maximize();
+        });
+    }
+    const slimHeader = document.getElementById('zw-slim-header');
+    if (slimHeader) {
+        slimHeader.addEventListener('dblclick', (e) => {
             if (e.target.closest('button, input, select, a, [contenteditable]')) return;
             api.maximize();
         });

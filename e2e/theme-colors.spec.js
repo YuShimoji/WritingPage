@@ -79,18 +79,18 @@ test.describe('Theme Colors', () => {
 
     // Test Light theme
     const light = await applyPresetAndGetColors('light');
-    expect(light.bg).toBe('#ffffff');
-    expect(light.text).toBe('#333333');
+    expect(light.bg).toBe('#fbf9f4');
+    expect(light.text).toBe('#2a2926');
 
     // Test Dark theme
     const dark = await applyPresetAndGetColors('dark');
-    expect(dark.bg).toBe('#1e1e1e');
-    expect(dark.text).toBe('#cccccc'); // Updated to match new dark theme color
+    expect(dark.bg).toBe('#1f2220');
+    expect(dark.text).toBe('#e3e2dc');
 
     // Test Sepia theme
     const sepia = await applyPresetAndGetColors('sepia');
-    expect(sepia.bg).toBe('#f4ecd8');
-    expect(sepia.text).toBe('#5b4636');
+    expect(sepia.bg).toBe('#f6efe0');
+    expect(sepia.text).toBe('#3d3124');
   });
 
   test('should apply custom colors and persist after reload', async ({ page }) => {
@@ -158,7 +158,7 @@ test.describe('Theme Colors', () => {
     // Verify colors reset to light theme defaults (assuming light is active)
     await page.locator(`${scope} button[data-theme-preset="light"]`).click();
     await page.waitForTimeout(200);
-    await expect(page.locator(`${scope} #bg-color`)).toHaveValue('#ffffff');
-    await expect(page.locator(`${scope} #text-color`)).toHaveValue('#333333');
+    await expect(page.locator(`${scope} #bg-color`)).toHaveValue('#fbf9f4');
+    await expect(page.locator(`${scope} #text-color`)).toHaveValue('#2a2926');
   });
 });
