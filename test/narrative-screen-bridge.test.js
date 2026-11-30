@@ -94,3 +94,87 @@ test('speaker names that would break the attribute syntax are kept readable', ()
   assert.equal(dialog.attrs.speaker, '甲， ”乙”｝');
   assert.equal(dialog.content, '本文');
 });
+
+test('wp-ng-0.3 preserves Story Wiki entries and chapter stage metadata on round trip', () => {
+  const sampleV3 = fixture('wp-ng-0.3-wiki-chapters.json');
+  const project = Bridge.contractToProject({
+    contractVersion: sampleV3.contractVersion,
+    modelId: sampleV3.sourceDocumentId,
+    wiki: sampleV3.wiki,
+    chapters: sampleV3.chapters,
+    nodes: sampleV3.nodes
+  });
+  assert.equal(project.wiki.length, 3);
+  assert.equal(project.pages[0].metadata.narrativegen.stageId, 'bridge_scan');
+  assert.equal(project.pages[0].metadata.narrativegen.archetype, 'anomaly');
+  assert.equal(project.pages[0].metadata.narrativegen.place, '飛空艇・艦橋');
+
+  const { envelope, warnings } = Bridge.projectToContract(project, { wiki: project.wiki });
+  assert.deepEqual(warnings, []);
+  assert.equal(envelope.contractVersion, 'wp-ng-0.3');
+  assert.deepEqual(envelope.nodes, sampleV3.nodes);
+  assert.equal(envelope.wiki.length, 3);
+  assert.deepEqual(envelope.wiki.find((w) => w.narrativeId === 'gorge_gust').aliases, ['砂混じりの突風', '谷底の横風']);
+  assert.deepEqual(envelope.chapters.map((c) => c.stageId), ['bridge_scan', 'wind_gorge']);
+});
+
+test('mergeContractIntoProject keeps handwritten edits, archives vanished nodes as draft, and merges Wiki non-destructively', () => {
+  const sampleV3 = fixture('wp-ng-0.3-wiki-chapters.json');
+  const existing = Bridge.contractToProject({
+    contractVersion: 'wp-ng-0.3',
+    modelId: 'canyon-v1',
+    wiki: sampleV3.wiki,
+    nodes: sampleV3.nodes
+  });
+  existing.pages[0].content = '手書きの{漢字|かんじ}入り本文。';
+  existing.pages.push({
+    title: '旧分岐',
+    content: '以前の案',
+    order: 2,
+    level: 2,
+    visibility: 'visible',
+    metadata: { narrativegen: { nodeId: 'obsolete_node' } }
+  });
+  const unrelatedWiki = { id: 'custom_1', title: '作者メモ用語', category: 'concept', content: '消さないメモ', aliases: [], tags: [] };
+
+  const incoming = {
+    contractVersion: 'wp-ng-0.3',
+    modelId: 'canyon-v2',
+    wiki: [
+      ...sampleV3.wiki,
+      { wikiId: 'entity:new_beacon', title: '中継所の灯台', category: 'location', narrativeKind: 'entity', narrativeId: 'new_beacon', content: '新設された灯台' }
+    ],
+    nodes: [
+      ...sampleV3.nodes,
+      { nodeId: 'relay_post__end', speaker: '補給係キオ', text: '中継所に到着した。', chapterMeta: { stageId: 'relay_post', archetype: 'exchange', place: '中継所' } }
+    ]
+  };
+
+  const merged = Bridge.mergeContractIntoProject(existing, incoming, {
+    existingWiki: [unrelatedWiki, ...existing.wiki]
+  });
+  assert.equal(merged.conflicts.length, 1);
+  assert.equal(merged.conflicts[0].nodeId, 'bridge_scan__start');
+  assert.equal(merged.project.pages[0].content, '手書きの{漢字|かんじ}入り本文。');
+  assert.deepEqual(merged.archived, ['obsolete_node']);
+  const archivedPage = merged.project.pages.find((p) => p.title === '旧分岐');
+  assert.equal(archivedPage.visibility, 'draft');
+  assert.deepEqual(merged.added, ['relay_post__end']);
+  assert.equal(merged.project.wiki.some((w) => w.id === 'custom_1' && w.content === '消さないメモ'), true);
+  assert.equal(merged.project.wiki.some((w) => w.id === 'entity:new_beacon'), true);
+});
+
+test('projectToContract rejects duplicate wikiId entries', () => {
+  const sampleV3 = fixture('wp-ng-0.3-wiki-chapters.json');
+  const project = Bridge.contractToProject({
+    contractVersion: 'wp-ng-0.3',
+    modelId: 'dup-test',
+    nodes: sampleV3.nodes
+  });
+  assert.throws(() => Bridge.projectToContract(project, {
+    wiki: [
+      { id: 'dup_id', title: '甲', category: 'character' },
+      { id: 'dup_id', title: '乙', category: 'character' }
+    ]
+  }), /wikiId dup_id が重複しています/);
+});

@@ -333,7 +333,7 @@
       bodies = [];
       for (var i = 0; i < chapters.length; i++) {
         var heading = headings[i];
-        if (heading.title !== String(chapters[i].name || '').trim() || heading.level !== (chapters[i].level || 2)) return false;
+        if (normalizeHeadingTitle(heading.title) !== normalizeHeadingTitle(chapters[i].name) || heading.level !== (chapters[i].level || 2)) return false;
         var end = headings[i + 1] ? headings[i + 1].startOffset : fullText.length;
         bodies.push(fullText.slice(heading.headingEnd, end).replace(/^\n+|\n+$/g, ''));
       }
@@ -352,8 +352,12 @@
     }));
   }
 
+  function normalizeHeadingTitle(title) {
+    return String(title || '').trim().replace(/\\([\\_*`~[\]()#+!.-])/g, '$1');
+  }
+
   function chapterHeadingKey(chapter) {
-    return (chapter.level || 2) + ':' + String(chapter.name || '').trim();
+    return (chapter.level || 2) + ':' + normalizeHeadingTitle(chapter.name);
   }
 
   /**

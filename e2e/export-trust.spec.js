@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const { ensureNormalMode } = require('./helpers');
 const branching = require('../test/fixtures/narrativegen/wp-ng-0.2-branching.json');
+const wikiChapters = require('../test/fixtures/narrativegen/wp-ng-0.3-wiki-chapters.json');
 
 function normalizeNewlines(text) {
   return String(text || '').replace(/\r\n/g, '\n');
@@ -165,6 +166,37 @@ test('Normal rich editing saves the revised ending into chapter storage and Narr
   const expectedNodes = branching.nodes.map(node => ({ ...node }));
   expectedNodes.at(-1).text += revision;
   expect(JSON.parse(exported.text).nodes).toEqual(expectedNodes);
+});
+
+test('wp-ng-0.3 Story Wiki and chapter metadata survive import, editing, and NarrativeGen export', async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('zenwriter-wysiwyg-mode', 'true'));
+  await page.goto('/index.html?reset=1');
+  await page.waitForLoadState('networkidle');
+  await ensureNormalMode(page);
+  const editor = page.locator('#wysiwyg-editor');
+  await expect(editor).toBeVisible();
+
+  await openDocumentsIoMenu(page);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('menuitem', { name: 'NarrativeGenの原稿を読み込む' }).click()
+  ]);
+  await chooser.setFiles({
+    name: 'canyon-wiki.wp-ng.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...wikiChapters, modelId: 'canyon-wiki' }))
+  });
+
+  await expect(editor).toContainText(wikiChapters.nodes[0].text);
+  const wikiTitles = await page.evaluate(() => (window.ZenWriterStorage.loadStoryWiki() || []).map((w) => w.title));
+  expect(wikiTitles).toEqual(expect.arrayContaining(['操縦手レン', '艦橋の気圧計', '乾いた突風']));
+
+  const exported = await downloadFromDocumentsIo(page, 'NarrativeGen用に書き出す', testInfo, 'canyon-wiki-roundtrip.wp-ng.json');
+  const outEnvelope = JSON.parse(exported.text);
+  expect(outEnvelope.contractVersion).toBe('wp-ng-0.3');
+  expect(outEnvelope.wiki.some((w) => w.narrativeId === 'pilot_ren')).toBe(true);
+  expect(outEnvelope.chapters.map((c) => c.stageId)).toEqual(['bridge_scan', 'wind_gorge']);
+  expect(outEnvelope.nodes[0].chapterMeta.place).toBe('飛空艇・艦橋');
 });
 
 test.describe('Export Trust Proof', () => {

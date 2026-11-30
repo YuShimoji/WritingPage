@@ -1184,7 +1184,11 @@ function exportProjectJSON(docId, options) {
         let payload = project;
         let filename = (doc.name || 'untitled') + '.zwp.json';
         if (options && options.narrativeGen) {
-            const { envelope, warnings } = window.NarrativeScreenBridge.projectToContract(project);
+            const wikiEntries = loadStoryWiki();
+            const { envelope, warnings } = window.NarrativeScreenBridge.projectToContract(
+                project,
+                wikiEntries && wikiEntries.length ? { wiki: wikiEntries } : undefined
+            );
             if (warnings.length && !window.confirm('原稿の書き出しで失われる情報があります。\n\n' + warnings.join('\n') + '\n\nNarrativeGen用に書き出しますか？')) return false;
             payload = envelope;
             filename = (doc.name || 'untitled') + '.wp-ng.json';
@@ -1424,6 +1428,9 @@ async function importProjectJSONFromFile(options) {
         const project = window.NarrativeScreenBridge.contractToProject(JSON.parse(json));
         const docId = importProjectJSON(JSON.stringify(project));
         if (!docId) throw new Error('原稿を保存できませんでした。');
+        if (Array.isArray(project.wiki) && project.wiki.length) {
+            upsertStoryWikiEntries(project.wiki);
+        }
         return docId;
     } catch (error) {
         if (options && options.narrativeGen) throw error;
@@ -1758,6 +1765,58 @@ function deleteStoryWikiEntry(entryId) {
     return true;
 }
 
+function upsertStoryWikiEntries(incomingEntries) {
+    if (!Array.isArray(incomingEntries) || !incomingEntries.length) return { added: [], updated: [] };
+    var entries = loadStoryWiki().slice();
+    var added = [];
+    var updated = [];
+    var now = Date.now();
+    incomingEntries.forEach(function (inc) {
+        if (!inc || typeof inc !== 'object' || !String(inc.title || '').trim()) return;
+        var title = String(inc.title).trim();
+        var incId = String(inc.id || inc.wikiId || '').trim();
+        var idx = entries.findIndex(function (e) {
+            return (incId && (e.id === incId || e.narrativeId === incId))
+                || (inc.narrativeId && e.narrativeId && e.narrativeId === inc.narrativeId && e.narrativeKind === inc.narrativeKind)
+                || String(e.title || '') === title;
+        });
+        if (idx === -1) {
+            var created = {
+                id: incId || ('swiki_' + now + '_' + Math.random().toString(36).slice(2, 8)),
+                title: title,
+                category: inc.category || 'term',
+                aliases: Array.isArray(inc.aliases) ? inc.aliases.slice() : [],
+                content: typeof inc.content === 'string' ? inc.content : '',
+                tags: Array.isArray(inc.tags) ? inc.tags.slice() : [],
+                relatedIds: Array.isArray(inc.relatedIds) ? inc.relatedIds.slice() : [],
+                createdAt: now,
+                updatedAt: now,
+                source: inc.source || 'narrativegen'
+            };
+            if (inc.narrativeKind) created.narrativeKind = inc.narrativeKind;
+            if (inc.narrativeId) created.narrativeId = inc.narrativeId;
+            entries.push(created);
+            added.push(created.id);
+            return;
+        }
+        var cur = Object.assign({}, entries[idx]);
+        var aliasSet = new Set([].concat(cur.aliases || [], inc.aliases || []).map(function (s) { return String(s || '').trim(); }).filter(Boolean));
+        var tagSet = new Set([].concat(cur.tags || [], inc.tags || []).map(function (s) { return String(s || '').trim(); }).filter(Boolean));
+        cur.aliases = Array.from(aliasSet);
+        cur.tags = Array.from(tagSet);
+        if (!String(cur.content || '').trim() && typeof inc.content === 'string' && inc.content.trim()) {
+            cur.content = inc.content;
+        }
+        if (!cur.narrativeKind && inc.narrativeKind) cur.narrativeKind = inc.narrativeKind;
+        if (!cur.narrativeId && inc.narrativeId) cur.narrativeId = inc.narrativeId;
+        cur.updatedAt = now;
+        entries[idx] = cur;
+        updated.push(cur.id);
+    });
+    saveStoryWiki(entries);
+    return { added: added, updated: updated };
+}
+
 function searchStoryWiki(query) {
     var entries = loadStoryWiki();
     if (!query || typeof query !== 'string') return entries;
@@ -1872,6 +1931,7 @@ if (typeof module !== 'undefined' && module.exports) {
         getStoryWikiEntry,
         updateStoryWikiEntry,
         deleteStoryWikiEntry,
+        upsertStoryWikiEntries,
         searchStoryWiki,
         getStoryWikiByCategory,
         getStoryWikiCategoryCounts,
@@ -1943,6 +2003,7 @@ if (typeof module !== 'undefined' && module.exports) {
         getStoryWikiEntry,
         updateStoryWikiEntry,
         deleteStoryWikiEntry,
+        upsertStoryWikiEntries,
         searchStoryWiki,
         getStoryWikiByCategory,
         getStoryWikiCategoryCounts,
