@@ -19,11 +19,13 @@ test.describe('Workbench Shell Phase 1', () => {
     // Breadcrumb reflects current document
     await expect(page.locator('#zw-breadcrumb-doc')).not.toHaveText('');
 
-    // Left Nav toggle via slim header
+    // Left Nav toggle via slim header (Phase 2 Left Workbench Navigator)
     await page.click('#zw-header-left-toggle');
-    await expect(page.locator('html')).toHaveAttribute('data-left-nav-state', 'category');
+    await expect(page.locator('html')).toHaveAttribute('data-left-pane-open', 'true');
+    await expect(page.locator('#zw-left-pane')).toBeVisible();
     await page.click('#zw-header-left-toggle');
-    await expect(page.locator('html')).toHaveAttribute('data-left-nav-state', 'root');
+    await expect(page.locator('html')).not.toHaveAttribute('data-left-pane-open', 'true');
+    await expect(page.locator('#zw-left-pane')).toBeHidden();
 
     // Reader toggle via slim header
     await page.click('#zw-header-reader-btn');

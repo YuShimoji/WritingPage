@@ -127,7 +127,7 @@
   </button>
   <header id="zw-slim-header" class="zw-slim-header" role="banner" aria-label="ワークベンチヘッダー">
     <div class="zw-header-left">
-      <button type="button" id="zw-header-left-toggle" class="zw-header-btn zw-header-btn--icon" title="左ナビ（文書・章）を開閉" aria-label="左ナビを開閉" aria-expanded="false" aria-controls="sidebar">
+      <button type="button" id="zw-header-left-toggle" class="zw-header-btn zw-header-btn--icon" title="左ナビ（文書・章）を開閉" aria-label="左ナビを開閉" aria-expanded="false" aria-controls="zw-left-pane">
         <i data-lucide="panel-left" aria-hidden="true"></i>
       </button>
       <div id="zw-header-breadcrumb" class="zw-header-breadcrumb">
@@ -343,6 +343,38 @@
     <!-- サイドバーオーバーレイ（モバイル用） -->
     <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
 
+    <!-- Phase 2: 左ワークベンチナビ（文書・章移動専用） -->
+    <aside id="zw-left-pane" class="zw-left-pane" role="complementary" aria-label="文書・章ナビゲーション" aria-hidden="true">
+      <div class="zw-lp-doc-header">
+        <div class="zw-lp-doc-row">
+          <select id="zw-left-doc-select" class="zw-lp-select" aria-label="原稿を切り替え"></select>
+          <button type="button" id="zw-left-io-btn" class="zw-rp-btn" aria-haspopup="menu" aria-expanded="false">入出力</button>
+        </div>
+        <div class="zw-lp-meta-row">
+          <span id="zw-left-doc-meta">0章 · 0字</span>
+          <button type="button" id="zw-left-new-doc" class="zw-lp-link-btn">+ 文書</button>
+        </div>
+        <div id="zw-left-io-popover" class="zw-lp-io-popover" role="menu" aria-label="入出力メニュー" hidden>
+          <button type="button" role="menuitem" class="zw-lp-io-item" data-zw-io="txt-export">TXT書き出し</button>
+          <button type="button" role="menuitem" class="zw-lp-io-item" data-zw-io="json-export">JSON書き出し</button>
+          <button type="button" role="menuitem" class="zw-lp-io-item" data-zw-io="json-import">JSON読み込み</button>
+          <div class="zw-lp-io-sep" role="separator"></div>
+          <button type="button" role="menuitem" class="zw-lp-io-item" data-zw-io="ng-import">NarrativeGenの原稿を読み込む</button>
+          <button type="button" role="menuitem" class="zw-lp-io-item" data-zw-io="ng-export">NarrativeGen用に書き出す</button>
+        </div>
+      </div>
+      <div class="zw-lp-chapters">
+        <div class="zw-lp-section-title">章構成</div>
+        <div id="zw-left-chapter-list" class="zw-lp-chapter-list" role="list" aria-label="章一覧"></div>
+        <button type="button" id="zw-left-add-chapter" class="zw-lp-chapter-add">+ 新しい章</button>
+      </div>
+      <div class="zw-lp-footer">
+        <button type="button" id="zw-left-settings-btn" class="zw-lp-footer-btn">設定 (Ctrl+,)</button>
+        <button type="button" id="zw-left-legacy-gadgets-btn" class="zw-lp-footer-btn zw-lp-footer-btn--muted" title="旧6カテゴリ・全ガジェットを開く">全ガジェット</button>
+      </div>
+    </aside>
+    <div id="zw-left-pane-resize" class="zw-left-pane-resize" role="separator" aria-orientation="vertical" aria-label="左ナビの幅を調整"></div>
+
     <!-- メインコンテンツ -->
     <main class="main-content">
       <!-- WYSIWYGツールバー（main-content 直下: editor-classic-layer の z-index 文脈に閉じ込めない） -->
@@ -480,8 +512,28 @@
         <button class="modal-close" id="close-settings-modal" aria-label="設定を閉じる">&#x2715;</button>
       </div>
       <div class="modal-body">
-        <div id="settings-gadgets-panel" class="gadgets-panel" data-gadget-group="settings" aria-label="設定ガジェット">
+        <div class="zw-settings-nav" role="tablist" aria-label="設定セクション">
+          <button type="button" role="tab" class="zw-settings-nav-btn" data-zw-stab="all" aria-selected="true">すべて</button>
+          <button type="button" role="tab" class="zw-settings-nav-btn" data-zw-stab="appearance" aria-selected="false">文字組み・紙面</button>
+          <button type="button" role="tab" class="zw-settings-nav-btn" data-zw-stab="assist" aria-selected="false">執筆補助</button>
+          <button type="button" role="tab" class="zw-settings-nav-btn" data-zw-stab="mods" aria-selected="false">ローカルMod・詳細</button>
         </div>
+        <section class="zw-settings-section" data-zw-ssec="appearance" aria-label="文字組みと紙面設定">
+          <h3 class="zw-settings-section__title">文字組み・紙面（背後の執筆面に即時反映）</h3>
+          <div id="zw-settings-appearance-body"></div>
+        </section>
+        <section class="zw-settings-section" data-zw-ssec="assist" aria-label="執筆補助設定">
+          <h3 class="zw-settings-section__title">執筆補助・改行と保存</h3>
+          <div id="zw-settings-assist-body"></div>
+        </section>
+        <section class="zw-settings-section" data-zw-ssec="mods" aria-label="ローカルModと詳細設定">
+          <h3 class="zw-settings-section__title">ローカルMod・詳細</h3>
+          <div id="settings-gadgets-panel" class="gadgets-panel" data-gadget-group="settings" aria-label="設定ガジェット">
+          </div>
+          <div class="zw-settings-mods-footer">
+            <button type="button" id="zw-settings-open-legacy-advanced" class="zw-rp-btn">詳細ガジェット（旧サイドバー）を開く</button>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -648,6 +700,7 @@
   <script defer src="js/floating-memo-field.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/workbench-shell.js"></script>
+  <script defer src="js/workbench-settings.js"></script>
   <script defer src="js/design-cockpit.js"></script>
   <!-- Lucide Icons -->
   <script defer src="vendor/lucide.min.js"></script>

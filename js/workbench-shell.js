@@ -8,18 +8,26 @@
 (function () {
   'use strict';
 
+  var LEFT_PANE_WIDTH_KEY = 'zenwriter-left-pane-width';
+  var MIN_LEFT_WIDTH = 200;
+  var MAX_LEFT_WIDTH = 360;
+  var DEFAULT_LEFT_WIDTH = 256;
+
   var RIGHT_PANE_WIDTH_KEY = 'zenwriter-right-pane-width';
   var MIN_RIGHT_WIDTH = 280;
   var MAX_RIGHT_WIDTH = 560;
   var DEFAULT_RIGHT_WIDTH = 360;
 
   var state = {
+    leftOpen: false,
+    leftWidth: DEFAULT_LEFT_WIDTH,
     rightOpen: false,
     rightTab: 'wiki',
     zen: false,
     wikiSearch: '',
     wikiFilter: 'all',
     activeWikiId: null,
+    activeChapterId: null,
     rightWidth: DEFAULT_RIGHT_WIDTH
   };
 
@@ -43,6 +51,30 @@
 
   function getChapterStore() {
     return window.ZWChapterStore || null;
+  }
+
+  function loadSavedLeftWidth() {
+    try {
+      var raw = localStorage.getItem(LEFT_PANE_WIDTH_KEY);
+      var num = raw ? parseInt(raw, 10) : DEFAULT_LEFT_WIDTH;
+      if (!Number.isNaN(num)) {
+        return Math.max(MIN_LEFT_WIDTH, Math.min(MAX_LEFT_WIDTH, num));
+      }
+    } catch (_) { /* ignore */ }
+    return DEFAULT_LEFT_WIDTH;
+  }
+
+  function applyLeftWidth(widthPx) {
+    var clamped = Math.max(MIN_LEFT_WIDTH, Math.min(MAX_LEFT_WIDTH, Math.round(widthPx)));
+    state.leftWidth = clamped;
+    document.documentElement.style.setProperty('--zw-left-pane-width', clamped + 'px');
+    var resizeHandle = document.getElementById('zw-left-pane-resize');
+    if (resizeHandle) {
+      resizeHandle.style.left = clamped + 'px';
+    }
+    try {
+      localStorage.setItem(LEFT_PANE_WIDTH_KEY, String(clamped));
+    } catch (_) { /* ignore */ }
   }
 
   function loadSavedRightWidth() {
@@ -70,7 +102,7 @@
   }
 
   function isLeftPaneOpen() {
-    return document.documentElement.getAttribute('data-left-nav-state') === 'category';
+    return state.leftOpen && !state.zen && document.documentElement.getAttribute('data-left-nav-state') !== 'category';
   }
 
   function syncHeaderButtons() {
@@ -96,6 +128,13 @@
     }
   }
 
+  function getChapterDisplayName(ch) {
+    if (!ch) return '無題の章';
+    if (typeof ch.name === 'string' && ch.name.trim()) return ch.name.trim();
+    if (typeof ch.title === 'string' && ch.title.trim()) return ch.title.trim();
+    return '無題の章';
+  }
+
   function resolveCurrentContext() {
     var storage = getStorage();
     var chStore = getChapterStore();
@@ -111,8 +150,8 @@
     } else if (parentDoc && chStore && typeof chStore.getChaptersForDoc === 'function') {
       var chapters = chStore.getChaptersForDoc(parentDoc.id) || [];
       if (chapters.length > 0) {
-        var activeChapterId = null;
-        if (window.ZWChapterList && typeof window.ZWChapterList.getActiveChapterId === 'function') {
+        var activeChapterId = state.activeChapterId;
+        if (!activeChapterId && window.ZWChapterList && typeof window.ZWChapterList.getActiveChapterId === 'function') {
           activeChapterId = window.ZWChapterList.getActiveChapterId();
         }
         activeChapter = chapters.find(function (c) { return c && c.id === activeChapterId; }) || chapters[0];
@@ -122,9 +161,7 @@
     var docName = (parentDoc && parentDoc.name) ? parentDoc.name : '無題';
     var chapterTitle = '';
     if (activeChapter) {
-      chapterTitle = (typeof activeChapter.title === 'string' && activeChapter.title.trim())
-        ? activeChapter.title.trim()
-        : (activeChapter.name || '無題の章');
+      chapterTitle = getChapterDisplayName(activeChapter);
     } else {
       var firstHeading = document.querySelector('#wysiwyg-editor h1, #wysiwyg-editor h2');
       chapterTitle = (firstHeading && firstHeading.textContent.trim()) ? firstHeading.textContent.trim() : '本文';
@@ -258,7 +295,9 @@
   function renderInspectorTab(body) {
     var ctx = resolveCurrentContext();
     var ch = ctx.activeChapter;
-    var ngMeta = (ch && ch.narrativegen && typeof ch.narrativegen === 'object') ? ch.narrativegen : {};
+    var ngMeta = (ch && ch.metadata && ch.metadata.narrativegen && typeof ch.metadata.narrativegen === 'object')
+      ? ch.metadata.narrativegen
+      : {};
     var links = extractWikilinks(getEditorText());
 
     var html = [];
@@ -275,7 +314,7 @@
       html.push('<label class="zw-rp-field"><span class="zw-rp-field__label">stageId</span><input id="zw-insp-stage" type="text" class="zw-rp-input" placeholder="例: reception" value="' + escapeHtml(ngMeta.stageId || '') + '" /></label>');
       html.push('<label class="zw-rp-field"><span class="zw-rp-field__label">archetype</span><input id="zw-insp-arch" type="text" class="zw-rp-input" placeholder="例: scene-intake" value="' + escapeHtml(ngMeta.archetype || '') + '" /></label>');
       html.push('<label class="zw-rp-field"><span class="zw-rp-field__label">place</span><input id="zw-insp-place" type="text" class="zw-rp-input" placeholder="例: 古町の染物受付" value="' + escapeHtml(ngMeta.place || '') + '" /></label>');
-      html.push('<label style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;cursor:pointer;"><span>書き出し・Reader に含める</span><input id="zw-insp-visible" type="checkbox" ' + (ch.visible === false ? '' : 'checked') + ' /></label>');
+      html.push('<label style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;cursor:pointer;"><span>書き出し・Reader に含める</span><input id="zw-insp-visible" type="checkbox" ' + (ch.visibility === 'hidden' ? '' : 'checked') + ' /></label>');
     }
     html.push('</div>');
 
@@ -413,14 +452,115 @@
     applyRightPaneState();
   }
 
-  function toggleLeftPane() {
-    if (window.sidebarManager && typeof window.sidebarManager.toggleSidebar === 'function') {
-      window.sidebarManager.toggleSidebar();
+  function countPlainChars(text) {
+    if (window.EditorUI && typeof window.EditorUI._countPlainChars === 'function') {
+      return window.EditorUI._countPlainChars(text || '');
+    }
+    return String(text || '').replace(/\s+/g, '').length;
+  }
+
+  function refreshLeftPane() {
+    var docSelect = document.getElementById('zw-left-doc-select');
+    var docMeta = document.getElementById('zw-left-doc-meta');
+    var chapterList = document.getElementById('zw-left-chapter-list');
+    if (!docSelect || !chapterList) return;
+
+    var storage = getStorage();
+    var chStore = getChapterStore();
+    var docs = (storage && typeof storage.loadDocuments === 'function') ? (storage.loadDocuments() || []) : [];
+    var docRecords = docs.filter(function (d) { return d && d.type === 'document'; });
+    var ctx = resolveCurrentContext();
+    var activeDocId = ctx.parentDoc ? ctx.parentDoc.id : '';
+
+    docSelect.innerHTML = docRecords.map(function (doc) {
+      var selected = doc.id === activeDocId ? ' selected' : '';
+      return '<option value="' + escapeHtml(doc.id) + '"' + selected + '>' + escapeHtml(doc.name || '無題') + '</option>';
+    }).join('');
+
+    var chapters = (activeDocId && chStore && typeof chStore.getChaptersForDoc === 'function')
+      ? (chStore.getChaptersForDoc(activeDocId) || [])
+      : [];
+
+    if (chapters.length > 0 && (!state.activeChapterId || !chapters.some(function (c) { return c && c.id === state.activeChapterId; }))) {
+      state.activeChapterId = (ctx.activeChapter && ctx.activeChapter.id) || chapters[0].id;
+    }
+
+    var totalChars = chapters.length > 0
+      ? chapters.reduce(function (sum, ch) { return sum + countPlainChars(ch.content || ''); }, 0)
+      : countPlainChars(getEditorText());
+    if (docMeta) {
+      docMeta.textContent = chapters.length + '章 · ' + totalChars + '字';
+    }
+
+    if (chapterList.querySelector('.zw-lp-rename-input')) {
+      return;
+    }
+
+    if (chapters.length === 0) {
+      chapterList.innerHTML = '<div class="zw-rp-empty">章がまだありません。「+ 新しい章」から追加できます。</div>';
+      return;
+    }
+
+    chapterList.innerHTML = chapters.map(function (ch, index) {
+      var isActive = ch.id === state.activeChapterId;
+      var title = getChapterDisplayName(ch);
+      var chars = countPlainChars(ch.content || '');
+      var stageId = (ch.metadata && ch.metadata.narrativegen && ch.metadata.narrativegen.stageId)
+        ? ch.metadata.narrativegen.stageId
+        : '';
+      return (
+        '<div class="zw-lp-chapter-row" role="listitem">' +
+        '<button type="button" class="zw-lp-chapter-item" data-zw-chid="' + escapeHtml(ch.id) + '" data-zw-chidx="' + index + '" aria-current="' + (isActive ? 'true' : 'false') + '">' +
+        '<span class="zw-lp-chapter-top">' +
+        '<span class="zw-lp-chapter-name">' + escapeHtml(title) + '</span>' +
+        '<span class="zw-lp-chapter-count">' + chars + '字</span>' +
+        '</span>' +
+        (stageId ? '<span class="zw-lp-chapter-stage">stage: ' + escapeHtml(stageId) + '</span>' : '') +
+        '</button>' +
+        '<button type="button" class="zw-lp-chapter-rename-btn" data-zw-ch-rename="' + escapeHtml(ch.id) + '" title="章名を変更" aria-label="章名を変更">&#x270E;</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function applyLeftPaneState() {
+    var html = document.documentElement;
+    var pane = document.getElementById('zw-left-pane');
+    if (isLeftPaneOpen()) {
+      html.setAttribute('data-left-pane-open', 'true');
+      if (pane) pane.setAttribute('aria-hidden', 'false');
+      refreshLeftPane();
     } else {
-      var btn = document.getElementById('toggle-sidebar');
-      if (btn) btn.click();
+      html.removeAttribute('data-left-pane-open');
+      if (pane) pane.setAttribute('aria-hidden', 'true');
     }
     syncHeaderButtons();
+  }
+
+  function openLeftPane() {
+    if (window.sidebarManager && typeof window.sidebarManager.returnToLeftNavRoot === 'function' &&
+      document.documentElement.getAttribute('data-left-nav-state') === 'category') {
+      window.sidebarManager.returnToLeftNavRoot({ skipPersist: true });
+    }
+    state.leftOpen = true;
+    applyLeftPaneState();
+  }
+
+  function closeLeftPane() {
+    state.leftOpen = false;
+    var ioPopover = document.getElementById('zw-left-io-popover');
+    if (ioPopover) ioPopover.hidden = true;
+    var ioBtn = document.getElementById('zw-left-io-btn');
+    if (ioBtn) ioBtn.setAttribute('aria-expanded', 'false');
+    applyLeftPaneState();
+  }
+
+  function toggleLeftPane() {
+    if (isLeftPaneOpen()) {
+      closeLeftPane();
+    } else {
+      openLeftPane();
+    }
   }
 
   function expandStoryWiki() {
@@ -459,12 +599,344 @@
     } else {
       document.documentElement.removeAttribute('data-zen-immersion');
     }
+    applyLeftPaneState();
     applyRightPaneState();
     syncHeaderButtons();
-    if (!next) {
-      focusEditorSurface();
+    focusEditorSurface();
+  }
+
+  function openLiveSettingsModal() {
+    if (window.ZWWorkbenchSettings && typeof window.ZWWorkbenchSettings.open === 'function') {
+      window.ZWWorkbenchSettings.open();
+      return;
+    }
+    if (window.ZenWriterApp && typeof window.ZenWriterApp.openSettingsModal === 'function') {
+      window.ZenWriterApp.openSettingsModal();
+    }
+  }
+
+  function notifyEditor(message, duration) {
+    if (window.ZenWriterEditor && typeof window.ZenWriterEditor.showNotification === 'function') {
+      window.ZenWriterEditor.showNotification(message, duration || 1600);
+    }
+  }
+
+  function switchDocumentById(docId) {
+    var storage = getStorage();
+    if (!storage || !docId) return;
+    var docs = storage.loadDocuments() || [];
+    var doc = docs.find(function (d) { return d && d.id === docId && d.type === 'document'; });
+    if (!doc) return;
+
+    if (window.ZWContentGuard && typeof window.ZWContentGuard.prepareDocumentSwitch === 'function') {
+      if (!window.ZWContentGuard.prepareDocumentSwitch(docId, { confirmIfDirty: true })) return;
+    } else if (typeof storage.saveContent === 'function') {
+      storage.saveContent(getEditorText());
+    }
+
+    storage.setCurrentDocId(docId);
+    state.activeChapterId = null;
+
+    if (window.ZenWriterEditor && typeof window.ZenWriterEditor.setContent === 'function') {
+      window.ZenWriterEditor.setContent(doc.content || '');
     } else {
-      focusEditorSurface();
+      storage.saveContent(doc.content || '');
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('ZWDocumentsChanged', { detail: { docs: storage.loadDocuments() || [] } }));
+      window.dispatchEvent(new CustomEvent('ZenWriterDocumentChanged'));
+    } catch (_) { /* ignore */ }
+
+    refreshBreadcrumb();
+    refreshLeftPane();
+    if (state.rightOpen) refreshRightPane();
+    notifyEditor('「' + (doc.name || '無題') + '」を開きました');
+    focusEditorSurface();
+  }
+
+  function createNewDocumentFromLeftPane() {
+    var storage = getStorage();
+    if (!storage || typeof storage.createDocument !== 'function') return;
+    if (window.ZWContentGuard && typeof window.ZWContentGuard.prepareNewDocument === 'function') {
+      if (!window.ZWContentGuard.prepareNewDocument()) return;
+    }
+    var doc = storage.createDocument('無題', '', null);
+    if (!doc) return;
+    storage.setCurrentDocId(doc.id);
+    state.activeChapterId = null;
+
+    if (window.ZenWriterEditor && typeof window.ZenWriterEditor.setContent === 'function') {
+      window.ZenWriterEditor.setContent('');
+    } else {
+      storage.saveContent('');
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('ZWDocumentsChanged', { detail: { docs: storage.loadDocuments() || [] } }));
+      window.dispatchEvent(new CustomEvent('ZenWriterDocumentChanged'));
+    } catch (_) { /* ignore */ }
+
+    refreshBreadcrumb();
+    refreshLeftPane();
+    if (state.rightOpen) refreshRightPane();
+    notifyEditor('新しい文書を作成しました');
+    focusEditorSurface();
+  }
+
+  function navigateToChapterFromLeftPane(chapterId, chapterIdx) {
+    var chStore = getChapterStore();
+    var ctx = resolveCurrentContext();
+    if (!ctx.parentDoc || !chStore) return;
+    var chapters = chStore.getChaptersForDoc(ctx.parentDoc.id) || [];
+    var target = chapters.find(function (c) { return c && c.id === chapterId; }) || chapters[chapterIdx];
+    if (!target) return;
+
+    state.activeChapterId = target.id;
+    refreshLeftPane();
+    refreshBreadcrumb();
+    if (state.rightOpen) refreshRightPane();
+
+    var isFocus = document.documentElement.getAttribute('data-ui-mode') === 'focus';
+    if (isFocus && window.ZWChapterList && typeof window.ZWChapterList.navigateTo === 'function') {
+      window.ZWChapterList.navigateTo(chapterIdx);
+      return;
+    }
+
+    var title = getChapterDisplayName(target);
+    var wysiwyg = document.getElementById('wysiwyg-editor');
+    if (wysiwyg && wysiwyg.style.display !== 'none') {
+      var headings = Array.from(wysiwyg.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+      var matchHeading = title !== '無題の章'
+        ? headings.find(function (h) { return (h.textContent || '').trim() === title; })
+        : headings[chapterIdx];
+      if (matchHeading && typeof matchHeading.scrollIntoView === 'function') {
+        matchHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      wysiwyg.focus();
+    }
+  }
+
+  function startInlineChapterRename(chapterId, triggerBtn) {
+    var chStore = getChapterStore();
+    if (!chStore || typeof chStore.getChapter !== 'function') return;
+    var ch = chStore.getChapter(chapterId);
+    if (!ch) return;
+    var row = triggerBtn ? triggerBtn.closest('.zw-lp-chapter-row') : null;
+    if (!row) return;
+
+    var existingInput = row.querySelector('.zw-lp-rename-input');
+    if (existingInput) return;
+
+    var itemBtn = row.querySelector('.zw-lp-chapter-item');
+    if (!itemBtn) return;
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'zw-rp-input zw-lp-rename-input';
+    input.value = ch.name || ch.title || '';
+    input.placeholder = '章タイトルを入力';
+    input.setAttribute('aria-label', '章名を変更');
+
+    itemBtn.hidden = true;
+    row.insertBefore(input, itemBtn);
+    input.focus();
+    input.select();
+
+    var committed = false;
+    function commit(save) {
+      if (committed) return;
+      committed = true;
+      var nextTitle = input.value.trim();
+      input.remove();
+      itemBtn.hidden = false;
+      if (save && typeof chStore.renameChapter === 'function') {
+        chStore.renameChapter(chapterId, nextTitle);
+        if (window.ZWChapterList && typeof window.ZWChapterList.refresh === 'function') {
+          window.ZWChapterList.refresh();
+        }
+        try {
+          window.dispatchEvent(new CustomEvent('ZWChapterStoreChanged'));
+        } catch (_) { /* ignore */ }
+      }
+      refreshLeftPane();
+      refreshBreadcrumb();
+      if (state.rightOpen) refreshRightPane();
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commit(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        commit(false);
+      }
+    });
+    input.addEventListener('blur', function () {
+      commit(true);
+    });
+  }
+
+  function handleLeftIoAction(action) {
+    var storage = getStorage();
+    if (!storage) return;
+    var chStore = getChapterStore();
+    var ctx = resolveCurrentContext();
+    var docId = ctx.parentDoc ? ctx.parentDoc.id : (storage.getCurrentDocId ? storage.getCurrentDocId() : null);
+    if (docId && chStore && typeof chStore.resolveParentDocumentId === 'function') {
+      docId = chStore.resolveParentDocumentId(docId, storage.loadDocuments());
+    }
+
+    if (action === 'txt-export') {
+      if (typeof storage.exportText === 'function') {
+        storage.exportText(getEditorText());
+        notifyEditor('TXTを書き出しました');
+      }
+      return;
+    }
+
+    if (action === 'json-export') {
+      if (window.ZWContentGuard && typeof window.ZWContentGuard.ensureSaved === 'function') {
+        window.ZWContentGuard.ensureSaved({ snapshot: false });
+      }
+      if (docId && typeof storage.exportProjectJSON === 'function' && storage.exportProjectJSON(docId)) {
+        notifyEditor('JSONプロジェクトを書き出しました');
+      }
+      return;
+    }
+
+    if (action === 'json-import') {
+      if (typeof storage.importProjectJSONFromFile === 'function') {
+        storage.importProjectJSONFromFile().then(function (newDocId) {
+          if (newDocId) {
+            switchDocumentById(newDocId);
+            notifyEditor('プロジェクトを読み込みました');
+          } else if (newDocId === null) {
+            notifyEditor((window.UILabels && window.UILabels.PROJECT_IMPORT_SAFE_FAILURE) || 'JSON読み込みに失敗しました。現在の文書は保持されています。', 3000);
+          }
+        });
+      }
+      return;
+    }
+
+    if (action === 'ng-export') {
+      if (window.ZWContentGuard && typeof window.ZWContentGuard.ensureSaved === 'function') {
+        if (!window.ZWContentGuard.ensureSaved({ snapshot: false })) {
+          notifyEditor('現在の原稿を保存できなかったため、書き出しを中止しました', 4000);
+          return;
+        }
+      }
+      if (!docId) {
+        notifyEditor('ドキュメントが選択されていません');
+        return;
+      }
+      try {
+        if (storage.exportProjectJSON(docId, { narrativeGen: true })) {
+          notifyEditor('NarrativeGen用の原稿を書き出しました');
+        }
+      } catch (err) {
+        notifyEditor('書き出せません: ' + err.message, 5000);
+      }
+      return;
+    }
+
+    if (action === 'ng-import') {
+      if (typeof storage.importProjectJSONFromFile === 'function') {
+        storage.importProjectJSONFromFile({ narrativeGen: true }).then(function (newDocId) {
+          if (newDocId) switchDocumentById(newDocId);
+        }).catch(function (err) {
+          notifyEditor('NarrativeGenの原稿を読み込めません: ' + err.message, 5000);
+        });
+      }
+    }
+  }
+
+  function bindLeftPaneEvents() {
+    var docSelect = document.getElementById('zw-left-doc-select');
+    if (docSelect) {
+      docSelect.addEventListener('change', function () {
+        switchDocumentById(docSelect.value);
+      });
+    }
+
+    var newDocBtn = document.getElementById('zw-left-new-doc');
+    if (newDocBtn) {
+      newDocBtn.addEventListener('click', createNewDocumentFromLeftPane);
+    }
+
+    var ioBtn = document.getElementById('zw-left-io-btn');
+    var ioPopover = document.getElementById('zw-left-io-popover');
+    if (ioBtn && ioPopover) {
+      ioBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nextHidden = !ioPopover.hidden;
+        ioPopover.hidden = nextHidden;
+        ioBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+      });
+      ioPopover.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-zw-io]');
+        if (!item) return;
+        ioPopover.hidden = true;
+        ioBtn.setAttribute('aria-expanded', 'false');
+        handleLeftIoAction(item.getAttribute('data-zw-io'));
+      });
+      document.addEventListener('click', function (e) {
+        if (!ioPopover.hidden && !e.target.closest('#zw-left-io-btn, #zw-left-io-popover')) {
+          ioPopover.hidden = true;
+          ioBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    var chapterList = document.getElementById('zw-left-chapter-list');
+    if (chapterList) {
+      chapterList.addEventListener('click', function (e) {
+        var renameBtn = e.target.closest('[data-zw-ch-rename]');
+        if (renameBtn) {
+          e.stopPropagation();
+          startInlineChapterRename(renameBtn.getAttribute('data-zw-ch-rename'), renameBtn);
+          return;
+        }
+        var item = e.target.closest('[data-zw-chid]');
+        if (item) {
+          var id = item.getAttribute('data-zw-chid');
+          var idx = parseInt(item.getAttribute('data-zw-chidx'), 10) || 0;
+          navigateToChapterFromLeftPane(id, idx);
+        }
+      });
+    }
+
+    var addChapterBtn = document.getElementById('zw-left-add-chapter');
+    if (addChapterBtn) {
+      addChapterBtn.addEventListener('click', function () {
+        if (window.ZWChapterList && typeof window.ZWChapterList.addChapter === 'function') {
+          window.ZWChapterList.addChapter();
+        } else {
+          var chStore = getChapterStore();
+          var ctx = resolveCurrentContext();
+          if (chStore && ctx.parentDoc && typeof chStore.createChapter === 'function') {
+            chStore.createChapter(ctx.parentDoc.id, '', '');
+          }
+        }
+        refreshLeftPane();
+        refreshBreadcrumb();
+      });
+    }
+
+    var leftSettingsBtn = document.getElementById('zw-left-settings-btn');
+    if (leftSettingsBtn) {
+      leftSettingsBtn.addEventListener('click', openLiveSettingsModal);
+    }
+
+    var legacyBtn = document.getElementById('zw-left-legacy-gadgets-btn');
+    if (legacyBtn) {
+      legacyBtn.addEventListener('click', function () {
+        closeLeftPane();
+        if (window.sidebarManager && typeof window.sidebarManager.activateSidebarGroup === 'function') {
+          window.sidebarManager.activateSidebarGroup('sections');
+        }
+      });
     }
   }
 
@@ -560,20 +1032,53 @@
         var archEl = document.getElementById('zw-insp-arch');
         var placeEl = document.getElementById('zw-insp-place');
         var visEl = document.getElementById('zw-insp-visible');
+        var prevMeta = (ctx.activeChapter.metadata && typeof ctx.activeChapter.metadata === 'object')
+          ? ctx.activeChapter.metadata
+          : {};
         var patch = {
-          visible: visEl ? !!visEl.checked : true,
-          narrativegen: {
-            stageId: stageEl ? stageEl.value.trim() : '',
-            archetype: archEl ? archEl.value.trim() : '',
-            place: placeEl ? placeEl.value.trim() : ''
+          visibility: (visEl && !visEl.checked) ? 'hidden' : 'visible',
+          metadata: {
+            ...prevMeta,
+            narrativegen: {
+              ...(prevMeta.narrativegen || {}),
+              stageId: stageEl ? stageEl.value.trim() : '',
+              archetype: archEl ? archEl.value.trim() : '',
+              place: placeEl ? placeEl.value.trim() : ''
+            }
           }
         };
         chStore.updateChapterMeta(ctx.activeChapter.id, patch);
+        if (isLeftPaneOpen()) refreshLeftPane();
       }
     });
   }
 
   function bindResizeHandle() {
+    var leftHandle = document.getElementById('zw-left-pane-resize');
+    if (leftHandle) {
+      leftHandle.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        leftHandle.classList.add('is-resizing');
+        var startX = e.clientX;
+        var startWidth = state.leftWidth;
+
+        function onMove(ev) {
+          var delta = ev.clientX - startX;
+          applyLeftWidth(startWidth + delta);
+        }
+
+        function onUp() {
+          leftHandle.classList.remove('is-resizing');
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    }
+
     var handle = document.getElementById('zw-right-pane-resize');
     if (!handle) return;
 
@@ -654,11 +1159,7 @@
 
     var settingsBtn = document.getElementById('zw-header-settings-btn');
     if (settingsBtn) {
-      settingsBtn.addEventListener('click', function () {
-        if (window.ZenWriterApp && typeof window.ZenWriterApp.openSettingsModal === 'function') {
-          window.ZenWriterApp.openSettingsModal();
-        }
-      });
+      settingsBtn.addEventListener('click', openLiveSettingsModal);
     }
 
     document.addEventListener('keydown', function (e) {
@@ -685,6 +1186,9 @@
     _refreshTimer = setTimeout(function () {
       refreshBreadcrumb();
       syncHeaderButtons();
+      if (isLeftPaneOpen()) {
+        refreshLeftPane();
+      }
       if (state.rightOpen) {
         refreshRightPane();
       }
@@ -693,11 +1197,15 @@
 
   function bindObservers() {
     var htmlObserver = new MutationObserver(function () {
+      if (document.documentElement.getAttribute('data-left-nav-state') === 'category' && state.leftOpen) {
+        state.leftOpen = false;
+        applyLeftPaneState();
+      }
       syncHeaderButtons();
     });
     htmlObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-left-nav-state', 'data-reader-overlay-open', 'data-zen-immersion']
+      attributeFilter: ['data-left-nav-state', 'data-left-pane-open', 'data-reader-overlay-open', 'data-zen-immersion']
     });
 
     var titleEl = document.querySelector('title');
@@ -706,7 +1214,7 @@
       titleObserver.observe(titleEl, { childList: true });
     }
 
-    ['ZenWriterSettingsChanged', 'ZenWriterDocumentChanged', 'ZenWriterChapterChanged', 'ZenWriterStoryWikiUpdated'].forEach(function (evtName) {
+    ['ZenWriterSettingsChanged', 'ZenWriterDocumentChanged', 'ZenWriterChapterChanged', 'ZenWriterStoryWikiUpdated', 'ZWDocumentsChanged', 'ZWChapterStoreChanged'].forEach(function (evtName) {
       window.addEventListener(evtName, scheduleSync);
       document.addEventListener(evtName, scheduleSync);
     });
@@ -719,7 +1227,9 @@
   }
 
   function init() {
+    applyLeftWidth(loadSavedLeftWidth());
     applyRightWidth(loadSavedRightWidth());
+    bindLeftPaneEvents();
     bindRightPaneEvents();
     bindResizeHandle();
     bindHeaderAndShortcuts();
@@ -735,7 +1245,10 @@
   }
 
   window.ZWWorkbenchShell = {
+    openLeftPane: openLeftPane,
+    closeLeftPane: closeLeftPane,
     toggleLeftPane: toggleLeftPane,
+    refreshLeftPane: refreshLeftPane,
     openRightPane: openRightPane,
     closeRightPane: closeRightPane,
     toggleRightPane: toggleRightPane,

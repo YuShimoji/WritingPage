@@ -3,6 +3,7 @@
   --zw-font-sans: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
   --zw-font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
   --zw-header-height: 38px;
+  --zw-left-pane-width: 256px;
   --zw-right-pane-width: 360px;
 
   /* Default (Paper Light / 生成り) */

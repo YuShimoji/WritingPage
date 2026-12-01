@@ -116,6 +116,30 @@
       }
     },
     {
+      id: 'workbench-left-nav',
+      label: '左ナビ（文書・章）を開く / 閉じる',
+      description: '文書切り替え・章一覧の左ナビゲーターを開閉する',
+      keywords: '左ナビ 文書 章 navigator left pane',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleLeftPane === 'function') {
+          window.ZWWorkbenchShell.toggleLeftPane();
+        }
+      }
+    },
+    {
+      id: 'workbench-live-settings',
+      label: 'ライブ設定パネルを開く',
+      description: 'テーマ・文字組み・執筆補助・ローカルMod設定を開く',
+      keywords: '設定 テーマ 文字サイズ 行間 live settings',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchSettings && typeof window.ZWWorkbenchSettings.open === 'function') {
+          window.ZWWorkbenchSettings.open();
+        }
+      }
+    },
+    {
       id: 'toggle-toolbar',
       label: 'コマンドパレットを開く',
       description: '旧ツールバー互換コマンド。現在はコマンドパレットを開く',
