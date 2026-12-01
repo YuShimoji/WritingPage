@@ -1,5 +1,11 @@
 /* Workbench Shell Phase 1: Slim Header, 3-Region Detachable Layout, Right Reference Pane, Immersion Mode */
 
+/* Phase 4.5: the writing canvas shows body text only. The slim header stays hidden by default and
+   appears only on demand (top-edge hover band / Alt+Shift+H). Only a pinned header pushes the layout. */
+html[data-zw-header-pinned='true'] {
+  --zw-header-height: var(--zw-header-bar-height);
+}
+
 html[data-zen-immersion='true'],
 html[data-reader-overlay-open='true'],
 html[data-memo-lab-open='true'],
@@ -13,7 +19,7 @@ html[data-embed='true'] {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--zw-header-height);
+  height: var(--zw-header-bar-height);
   z-index: 1020;
   display: flex;
   align-items: center;
@@ -27,6 +33,25 @@ html[data-embed='true'] {
   font-size: 12px;
   box-sizing: border-box;
   user-select: none;
+  transition: transform 160ms ease, opacity 140ms ease, visibility 0s linear 0s;
+}
+
+/* Hidden-by-default: keep geometry (no display:none) so the Reader anchor can be measured. */
+html:not([data-zw-header-revealed='true']):not([data-zw-header-pinned='true']) .zw-slim-header,
+html[data-reader-overlay-open='true'] .zw-slim-header {
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 160ms ease, opacity 140ms ease, visibility 0s linear 160ms;
+}
+
+html[data-zw-header-pinned='true'] .zw-slim-header {
+  box-shadow: none;
+}
+
+html[data-zw-header-revealed='true']:not([data-zw-header-pinned='true']) .zw-slim-header {
+  box-shadow: var(--zw-shadow);
 }
 
 body.is-electron .zw-slim-header {
@@ -35,7 +60,6 @@ body.is-electron .zw-slim-header {
 }
 
 html[data-zen-immersion='true'] .zw-slim-header,
-html[data-reader-overlay-open='true'] .zw-slim-header,
 html[data-memo-lab-open='true'] .zw-slim-header,
 html[data-embed='true'] .zw-slim-header {
   display: none !important;
@@ -95,6 +119,7 @@ html[data-embed='true'] .zw-slim-header {
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: none;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
@@ -112,6 +137,8 @@ html[data-embed='true'] .zw-slim-header {
 .zw-header-btn:hover {
   background: var(--zw-hover-bg);
   color: var(--zw-text);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .zw-header-btn[aria-pressed='true'] {
@@ -335,6 +362,7 @@ html[data-embed='true'] .zw-right-pane-resize {
   color: var(--zw-text-muted);
   font-family: var(--zw-font-sans);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -347,7 +375,7 @@ html[data-embed='true'] .zw-right-pane-resize {
 .zw-right-tab[aria-selected='true'] {
   background: var(--zw-active-bg);
   color: var(--zw-text);
-  font-weight: 600;
+  /* 太字にすると選択タブの幅が変わり、タブ切替でバーが揺れるため色と背景だけで示す */
 }
 
 .zw-right-pane__actions {
@@ -355,25 +383,6 @@ html[data-embed='true'] .zw-right-pane-resize {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-}
-
-.zw-right-expand-btn {
-  padding: 4px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--zw-border-strong);
-  background: transparent;
-  color: var(--zw-accent);
-  font-family: var(--zw-font-sans);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.zw-right-expand-btn:hover {
-  background: var(--zw-accent-soft);
-}
-
-.zw-right-expand-btn[hidden] {
-  display: none;
 }
 
 .zw-right-close-btn {
@@ -409,6 +418,16 @@ html[data-embed='true'] .zw-right-pane-resize {
   align-items: center;
 }
 
+/* Phase 4.5: Story Wiki の固定ツールバー（検索・+ Wikiページ・広く開く）。タブバーの要素数を変えない */
+.zw-rp-wiki-toolbar {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px -12px 0;
+  padding: 12px 12px 8px;
+  background: var(--zw-pane-bg);
+}
+
 .zw-rp-input,
 .zw-rp-textarea {
   width: 100%;
@@ -442,6 +461,24 @@ html[data-embed='true'] .zw-right-pane-resize {
 
 .zw-rp-btn:hover {
   background: var(--zw-accent-soft);
+}
+
+.zw-rp-btn--with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.zw-rp-btn--with-icon svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.zw-rp-wiki-toolbar .zw-rp-input {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .zw-rp-pills {
@@ -858,7 +895,19 @@ html[data-embed='true'] .zw-left-pane-resize {
   white-space: nowrap;
 }
 
-.zw-lp-chapter-rename-btn {
+/* 章行の補助操作（章名変更・削除）。行ホバー / フォーカス時にはっきり出す */
+.zw-lp-chapter-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.zw-lp-chapter-rename-btn,
+.zw-lp-chapter-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
   flex-shrink: 0;
   border: 0;
@@ -870,11 +919,32 @@ html[data-embed='true'] .zw-left-pane-resize {
   opacity: 0.45;
 }
 
+.zw-lp-chapter-delete-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
 .zw-lp-chapter-row:hover .zw-lp-chapter-rename-btn,
-.zw-lp-chapter-rename-btn:focus-visible {
+.zw-lp-chapter-row:hover .zw-lp-chapter-delete-btn,
+.zw-lp-chapter-row:focus-within .zw-lp-chapter-rename-btn,
+.zw-lp-chapter-row:focus-within .zw-lp-chapter-delete-btn {
   opacity: 1;
+}
+
+.zw-lp-chapter-rename-btn:hover,
+.zw-lp-chapter-rename-btn:focus-visible {
   background: var(--zw-hover-bg);
   color: var(--zw-text);
+}
+
+.zw-lp-chapter-delete-btn:hover,
+.zw-lp-chapter-delete-btn:focus-visible {
+  background: color-mix(in srgb, #c0503a 14%, transparent);
+  color: #c0503a;
+}
+
+.zw-lp-chapter-row:has(.zw-lp-rename-input) .zw-lp-chapter-actions {
+  display: none;
 }
 
 .zw-lp-chapter-add {
@@ -1319,101 +1389,7 @@ html[data-embed='true'] .zw-left-pane-resize {
   gap: 6px;
 }
 
-/* Phase 4: Writing Canvas Header, Floating Toolbar Polish & Slash Insert Menu */
-.zw-chapter-header {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: var(--wrap-ch, 42rem);
-  margin: 0 auto;
-  padding: 14px 1.5rem 8px;
-  box-sizing: border-box;
-  border-bottom: 1px solid var(--zw-border);
-  background: transparent;
-}
-
-.zw-chapter-header[hidden],
-html[data-embed='true'] .zw-chapter-header,
-html[data-reader-overlay-open='true'] .zw-chapter-header,
-html[data-memo-lab-open='true'] .zw-chapter-header,
-body.vertical-mode .zw-chapter-header {
-  display: none !important;
-}
-
-.zw-chapter-meta-bar {
-  display: flex;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.zw-chapter-meta-trigger {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 2px 6px;
-  margin-left: -6px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--zw-font-sans);
-  font-size: 11px;
-  color: var(--zw-text-muted);
-}
-
-.zw-chapter-meta-trigger:hover {
-  background: var(--zw-hover-bg);
-}
-
-.zw-chapter-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--zw-border);
-  background: var(--zw-pane-bg);
-  color: var(--zw-text-muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.zw-chapter-meta-chip[hidden] {
-  display: none !important;
-}
-
-.zw-chapter-meta-chip--amber {
-  border-color: color-mix(in srgb, var(--zw-amber) 38%, transparent);
-  background: var(--zw-amber-soft);
-  color: var(--zw-amber);
-}
-
-.zw-chapter-title-input {
-  width: 100%;
-  box-sizing: border-box;
-  border: 0;
-  outline: none;
-  background: transparent;
-  padding: 2px 0 4px;
-  font-family: var(--zw-font-serif);
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  color: var(--zw-text);
-}
-
-.zw-chapter-title-input::placeholder {
-  color: var(--zw-text-faint);
-}
-
-.zw-chapter-title-input:focus-visible {
-  box-shadow: inset 0 -1.5px 0 var(--zw-accent);
-}
-
-body.zw-has-chapter-header .wysiwyg-editor {
-  padding-top: 1.25rem;
-}
-
+/* Phase 4: Floating Toolbar Polish & Slash Insert Menu (Phase 4.5: no chapter header on the canvas) */
 .wysiwyg-toolbar {
   border-radius: 9px;
   background: color-mix(in srgb, var(--zw-elevated-bg) 96%, transparent);

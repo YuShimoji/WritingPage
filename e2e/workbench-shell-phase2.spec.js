@@ -1,12 +1,13 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { ensureNormalMode } = require('./helpers');
+const { ensureNormalMode, pinWorkbenchHeader } = require('./helpers');
 
 test.describe('Workbench Shell Phase 2', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await ensureNormalMode(page);
     await page.waitForFunction(() => !!window.ZWWorkbenchShell && !!window.ZWWorkbenchSettings, { timeout: 15000 });
+    await pinWorkbenchHeader(page);
   });
 
   test('Left Workbench Navigator switches documents, creates/renames chapters, exposes I/O, resizes width, and overlays on narrow width', async ({ page }) => {
@@ -67,6 +68,7 @@ test.describe('Workbench Shell Phase 2', () => {
 
     await page.reload();
     await page.waitForFunction(() => !!window.ZWWorkbenchShell, { timeout: 15000 });
+    await pinWorkbenchHeader(page);
     await page.click('#zw-header-left-toggle');
     const persistedWidth = await leftPane.evaluate((el) => Math.round(el.getBoundingClientRect().width));
     expect(persistedWidth).toBeGreaterThanOrEqual(300);

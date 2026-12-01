@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { ensureNormalMode } = require('./helpers');
+const { ensureNormalMode, pinWorkbenchHeader } = require('./helpers');
 
 test.describe('Workbench Shell Phase 3', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,6 +14,7 @@ test.describe('Workbench Shell Phase 3', () => {
       window.ZenWriterEditor.richTextEditor &&
       window.ZenWriterEditor.richTextEditor.isWysiwygMode === true
     ), { timeout: 15000 });
+    await pinWorkbenchHeader(page);
   });
 
   test('2-Column Story Wiki Sheet creates, edits, enforces title uniqueness, shows backlinks, and deletes entries', async ({ page }) => {
@@ -41,6 +42,21 @@ test.describe('Workbench Shell Phase 3', () => {
     // Open Right Pane -> 広く開く -> 2-Column Sheet
     await page.click('#zw-header-wiki-btn');
     await expect(page.locator('#zw-right-pane')).toBeVisible();
+
+    // Phase 4.5: 「広く開く」は Story Wiki 本文の固定ツールバー内にあり、タブバーはタブ切替で変化しない
+    await expect(page.locator('.zw-rp-wiki-toolbar #zw-right-expand-wiki')).toBeVisible();
+    await expect(page.locator('.zw-right-pane__header #zw-right-expand-wiki')).toHaveCount(0);
+    const tabBarShape = () => page.evaluate(() => {
+      const header = document.querySelector('.zw-right-pane__header');
+      const visibleChildren = Array.from(header.querySelectorAll('button')).filter((b) => b.offsetParent !== null);
+      return { count: visibleChildren.length, width: Math.round(header.querySelector('.zw-right-pane__tabs').getBoundingClientRect().width) };
+    });
+    const wikiShape = await tabBarShape();
+    await page.click('.zw-right-tab[data-zw-rtab="inspector"]');
+    expect(await tabBarShape()).toEqual(wikiShape);
+    await page.click('.zw-right-tab[data-zw-rtab="wiki"]');
+    expect(await tabBarShape()).toEqual(wikiShape);
+
     await page.click('#zw-right-expand-wiki');
 
     const sheet = page.locator('#zw-wiki-sheet');
@@ -74,6 +90,7 @@ test.describe('Workbench Shell Phase 3', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
     await page.waitForFunction(() => !!window.ZWWorkbenchShell && !!window.ZWWorkbenchWiki, { timeout: 15000 });
+    await pinWorkbenchHeader(page);
     await page.click('#zw-header-wiki-btn');
     await expect(page.locator('#zw-right-pane-body')).toContainText('藍染工房');
     await page.locator('#zw-right-pane-body [data-zw-wid]', { hasText: '藍染工房' }).click();

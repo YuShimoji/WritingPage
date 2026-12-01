@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { ensureNormalMode } = require('./helpers');
+const { ensureNormalMode, pinWorkbenchHeader } = require('./helpers');
 
 test.describe('Workbench Shell Phase 5', () => {
   test('Stage-1 retires #show-toolbar and marks Stage-2 legacy containers cleanly', async ({ page }) => {
@@ -24,6 +24,7 @@ test.describe('Workbench Shell Phase 5', () => {
     await page.waitForLoadState('networkidle');
     await ensureNormalMode(page);
     await page.waitForFunction(() => !!(window.ZWWorkbenchShell && window.ZWWorkbenchWiki), { timeout: 15000 });
+    await pinWorkbenchHeader(page);
 
     // 1. Left Pane open -> left-edge hover does not trigger data-edge-hover-left
     await page.click('#zw-header-left-toggle');
@@ -60,6 +61,7 @@ test.describe('Workbench Shell Phase 5', () => {
     await page.waitForLoadState('networkidle');
     await ensureNormalMode(page);
     await page.waitForFunction(() => !!(window.ZWWorkbenchShell && window.ZWWorkbenchSettings), { timeout: 15000 });
+    await pinWorkbenchHeader(page);
 
     // Open Left Pane then fallback to Legacy Gadgets (#sidebar)
     await page.click('#zw-header-left-toggle');

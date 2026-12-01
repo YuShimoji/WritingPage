@@ -77,8 +77,8 @@
 ## 2026-12-01: 3領域ワークベンチ UI（現行正本）
 
 - Phase 1〜5 の現行ユーザー向け操作面は **スリムヘッダー / 左文書・章ペイン / 中央執筆面 / 右参照ペイン / 2カラム Story Wiki シート / ライブ設定モーダル / 没入モード / Reader オーバーレイ** で構成する。下の Session 121 節は互換保持対象（`#sidebar`・`#dock-panel-left`・`#focus-chapter-panel`）の仕様として保持する。
-- 通常執筆時は `#zw-slim-header`（38px）から左ナビ・Story Wiki・章情報・Reader・`F2`・没入（`Alt+Shift+Z` / `Esc`）・設定へ 1 手で到達でき、`#zw-left-pane` / 没入モード / `#zw-wiki-sheet` の展開中は旧 `#sidebar-edge-rail` の左端ホバー展開を抑止する。
-- 執筆面は `#zw-chapter-header`（章タイトル直接編集・メタバッジ連動）、選択フローティングバー `#wysiwyg-toolbar`（`[[Wiki]]` 囲み `#wysiwyg-wikilink` 含む）、IME 非干渉の行頭 `/` スラッシュ挿入メニュー `#zw-slash-menu`、非破壊 `[[語句]]` ポップオーバー `#zw-wiki-popover` を標準導線とする。
+- 起動時・通常執筆時の画面は本文だけ。`#zw-slim-header`（38px）は上端ホバー・`Alt+Shift+H`・ピン留めで出し、そこから左ナビ・Story Wiki・章情報・Reader・`F2`・没入（`Alt+Shift+Z` / `Esc`）・設定へ 1 手で到達でき、`#zw-left-pane` / 没入モード / `#zw-wiki-sheet` の展開中は旧 `#sidebar-edge-rail` の左端ホバー展開を抑止する。
+- 執筆面は本文だけを表示し（章名変更・章削除は左ナビ、章メタは右ペイン「章情報」）、選択フローティングバー `#wysiwyg-toolbar`（`[[Wiki]]` 囲み `#wysiwyg-wikilink` 含む）、IME 非干渉の行頭 `/` スラッシュ挿入メニュー `#zw-slash-menu`、非破壊 `[[語句]]` ポップオーバー `#zw-wiki-popover` を標準導線とする。
 
 ---
 

@@ -2,7 +2,10 @@
 :root {
   --zw-font-sans: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
   --zw-font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
-  --zw-header-height: 38px;
+  /* bar height vs. layout offset: the slim header is hidden by default and overlays when revealed,
+     so the layout offset stays 0 unless the header is pinned (Phase 4.5). */
+  --zw-header-bar-height: 38px;
+  --zw-header-height: 0px;
   --zw-left-pane-width: 256px;
   --zw-right-pane-width: 360px;
 

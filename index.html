@@ -158,6 +158,9 @@
       <button type="button" id="zw-header-settings-btn" class="zw-header-btn zw-header-btn--icon" title="設定 (Ctrl+,)" aria-label="設定を開く">
         <i data-lucide="settings" aria-hidden="true"></i>
       </button>
+      <button type="button" id="zw-header-pin-btn" class="zw-header-btn zw-header-btn--icon" title="ヘッダーを固定表示（既定は上端ホバー / Alt+Shift+H で表示）" aria-label="ヘッダーを固定表示" aria-pressed="false">
+        <i data-lucide="pin" aria-hidden="true"></i>
+      </button>
     </div>
   </header>
   <button type="button" id="zw-zen-exit-btn" class="zw-zen-exit-btn" aria-label="没入モードを解除">没入を解除 (Esc)</button>
@@ -388,16 +391,6 @@
       <!-- エディタエリア -->
       <div class="editor-container" role="region" aria-label="エディタ">
         <div id="zw-empty-chapter-hint" class="zw-empty-chapter-hint" role="status" aria-live="polite" hidden></div>
-        <div id="zw-chapter-header" class="zw-chapter-header" hidden>
-          <div id="zw-chapter-meta-bar" class="zw-chapter-meta-bar">
-            <button type="button" id="zw-chapter-meta-trigger" class="zw-chapter-meta-trigger" aria-label="章情報を右ペインで開く">
-              <span id="zw-chapter-kind-badge" class="zw-chapter-meta-chip">章</span>
-              <span id="zw-chapter-stage-chip" class="zw-chapter-meta-chip zw-chapter-meta-chip--amber" hidden></span>
-              <span id="zw-chapter-place-chip" class="zw-chapter-meta-chip" hidden></span>
-            </button>
-          </div>
-          <input id="zw-chapter-title-input" class="zw-chapter-title-input" type="text" placeholder="章タイトルを入力" aria-label="章タイトル" autocomplete="off" />
-        </div>
         <!-- WYSIWYGツールバー（editor-classic-layer の外かつ直前: z-index 文脈に閉じ込めず、Shift+Tab で到達可能にする） -->
         <div id="wysiwyg-toolbar" class="wysiwyg-toolbar wysiwyg-toolbar--floating" role="toolbar"
           aria-label="リッチテキスト編集ツールバー">
@@ -502,7 +495,6 @@
           <button type="button" role="tab" class="zw-right-tab" data-zw-rtab="outline" aria-selected="false">アウトライン</button>
         </div>
         <div class="zw-right-pane__actions">
-          <button type="button" id="zw-right-expand-wiki" class="zw-right-expand-btn" title="Story Wiki を広い画面で開く">広く開く</button>
           <button type="button" id="zw-right-close" class="zw-right-close-btn" title="右参照ペインを閉じる" aria-label="右参照ペインを閉じる">&#x2715;</button>
         </div>
       </div>
@@ -823,7 +815,7 @@
   <div class="reader-preview" id="reader-preview" role="document" aria-label="再生オーバーレイ" aria-describedby="reader-mode-hint">
     <p class="reader-preview__mode-hint" id="reader-mode-hint">再生オーバーレイ · 閲覧のみ（編集は「編集に戻る」）</p>
     <div class="reader-preview__controls" id="reader-preview-controls">
-      <button class="reader-preview__back-fab" id="reader-back-fab" type="button" aria-label="編集に戻る（再生オーバーレイを終了）">編集に戻る</button>
+      <button class="reader-preview__back-fab" id="reader-back-fab" type="button" aria-label="編集に戻る（再生オーバーレイを終了）"><i data-lucide="pen-line" aria-hidden="true"></i><span>編集に戻る</span></button>
       <button class="reader-preview__export-btn" id="reader-export-html" type="button" aria-label="HTMLとして保存（再生オーバーレイ）">HTMLとして保存</button>
       <button class="reader-preview__vertical-toggle" id="reader-vertical-toggle" type="button" aria-pressed="false" title="縦書き/横書き切替（再生オーバーレイ）" aria-label="縦書き表示に切り替え（再生オーバーレイ）">縦書き</button>
     </div>

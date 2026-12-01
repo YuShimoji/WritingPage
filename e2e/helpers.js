@@ -399,6 +399,21 @@ async function ensureNormalMode(page) {
 }
 
 /**
+ * Phase 4.5: スリムヘッダーは既定で非表示（上端ホバー / Alt+Shift+H で出現）。
+ * ヘッダーのボタンを直接クリックするテストは、ピン留めで固定表示してから操作する。
+ */
+async function pinWorkbenchHeader(page) {
+  await page.waitForFunction(() => !!(window.ZWWorkbenchShell && window.ZWWorkbenchShell.setHeaderPinned), { timeout: 15000 });
+  await page.evaluate(() => window.ZWWorkbenchShell.setHeaderPinned(true));
+  await page.waitForFunction(() => {
+    const header = document.getElementById('zw-slim-header');
+    if (!header) return false;
+    const r = header.getBoundingClientRect();
+    return getComputedStyle(header).visibility === 'visible' && Math.abs(r.top) < 0.5;
+  }, { timeout: 3000 });
+}
+
+/**
  * サイドバーを evaluate 経由で開く。
  * page.click('#toggle-sidebar') はビューポート外でエラーになるため、
  * DOM API 経由でクリックする。
@@ -551,6 +566,7 @@ async function switchToTextareaMode(page) {
 module.exports = {
   setUIMode,
   ensureNormalMode,
+  pinWorkbenchHeader,
   openCommandPalette,
   showFullToolbar,
   enableAllGadgets,

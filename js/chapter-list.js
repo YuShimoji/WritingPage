@@ -251,8 +251,88 @@
       isChapterMode: inChapterMode,
       flushActive: flushActiveChapter,
       addChapter: handleAddChapter,
+      getActiveChapterId: getActiveChapterId,
+      navigateToChapterId: navigateToChapterId,
+      deleteChapterById: deleteChapterById,
       syncAssembledEditorToChaptersBeforeFocus: syncAssembledEditorToChaptersBeforeFocus
     };
+  }
+
+  /** 章ごとの本文を編集中のとき、その章の ID。結合本文表示中や未選択なら null */
+  function getActiveChapterId() {
+    if (isChapterEditorAssembled()) return null;
+    var ch = chapters[activeChapterIdx];
+    return ch && ch.id ? ch.id : null;
+  }
+
+  /** 章 ID で切り替える（左ワークベンチナビ用）。編集中の章を保存してから最新の章一覧で移動する */
+  function navigateToChapterId(chapterId) {
+    if (!Store || !chapterId) return false;
+    guardBeforeChapterOp();
+    refreshChapterMode();
+    for (var i = 0; i < chapters.length; i++) {
+      if (chapters[i].id === chapterId) {
+        navigateToChapter(i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * 章 ID で削除する（確認は呼び出し側）。編集面の本文も同期する:
+   * - 結合本文表示中: 残った章から結合本文を組み直す
+   * - 章ごとの編集中に編集中の章を消した: 隣の章へ移る（章が無くなれば空本文）
+   * - 別の章を編集中: その章の編集を維持する
+   */
+  function deleteChapterById(chapterId) {
+    if (!Store || !chapterId || typeof Store.deleteChapter !== 'function') return false;
+    guardBeforeChapterOp();
+    refreshChapterMode();
+
+    var idx = -1;
+    for (var i = 0; i < chapters.length; i++) {
+      if (chapters[i].id === chapterId) { idx = i; break; }
+    }
+    if (idx < 0) return false;
+
+    var assembled = isChapterEditorAssembled();
+    var perChapterEditing = isChapterSliceEditingActive() ||
+      document.documentElement.getAttribute('data-ui-mode') === 'focus';
+    var activeCh = (activeChapterIdx >= 0 && activeChapterIdx < chapters.length) ? chapters[activeChapterIdx] : null;
+    var activeId = activeCh ? activeCh.id : null;
+
+    if (!Store.deleteChapter(chapterId)) return false;
+    var docId = getDocumentIdForChapterOps();
+    // 削除した章の本文を隣の章へ書き戻さないよう、選択を外してから一覧を更新する
+    activeChapterIdx = -1;
+    refreshChapterMode();
+
+    if (assembled) {
+      setEditorText(chapters.length > 0 && docId ? Store.assembleFullText(docId) : '');
+      setChapterEditorSync(chapters.length > 0 ? 'assembled' : null);
+    } else if (perChapterEditing) {
+      var keepIdx = -1;
+      if (activeId && activeId !== chapterId) {
+        for (var k = 0; k < chapters.length; k++) {
+          if (chapters[k].id === activeId) { keepIdx = k; break; }
+        }
+      }
+      if (keepIdx >= 0) {
+        activeChapterIdx = keepIdx;
+        highlightActive();
+      } else if (chapters.length > 0) {
+        navigateToChapter(Math.min(idx, chapters.length - 1));
+      } else {
+        setEditorText('');
+        setChapterEditorSync(null);
+      }
+    }
+    updateEmptyChapterHint();
+    try {
+      window.dispatchEvent(new CustomEvent('ZWChapterStoreChanged'));
+    } catch (_) { /* noop */ }
+    return true;
   }
 
   /**

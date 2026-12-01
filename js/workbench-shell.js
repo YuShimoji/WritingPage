@@ -2,6 +2,7 @@
  * workbench-shell.js
  * Phase 1 Workbench Shell Controller:
  * - 1-line slim header + doc/chapter breadcrumb
+ *   (Phase 4.5: hidden by default; top-edge hover / Alt+Shift+H reveals it, pin keeps it for the session)
  * - 3-region layout toggle & resizable right reference pane (Story Wiki / Chapter Inspector / Outline)
  * - Immersion (Zen) mode toggle
  */
@@ -28,10 +29,19 @@
     wikiFilter: 'all',
     activeWikiId: null,
     activeChapterId: null,
-    rightWidth: DEFAULT_RIGHT_WIDTH
+    rightWidth: DEFAULT_RIGHT_WIDTH,
+    headerRevealed: false,
+    headerPinned: false
   };
 
   var _refreshTimer = 0;
+
+  // Phase 4.5: slim header is an on-demand surface.
+  var HEADER_REVEAL_EDGE_PX = 6;
+  var HEADER_HIDE_MARGIN_PX = 14;
+  var HEADER_HIDE_DELAY_MS = 260;
+  var _headerHideTimer = 0;
+  var _lastPointerY = -1;
 
   function escapeHtml(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, function (ch) {
@@ -151,8 +161,13 @@
       var chapters = chStore.getChaptersForDoc(parentDoc.id) || [];
       if (chapters.length > 0) {
         var activeChapterId = state.activeChapterId;
-        if (!activeChapterId && window.ZWChapterList && typeof window.ZWChapterList.getActiveChapterId === 'function') {
-          activeChapterId = window.ZWChapterList.getActiveChapterId();
+        var sliceEditing = document.documentElement.getAttribute('data-zw-chapter-editor-sync') === 'slice';
+        if ((sliceEditing || !activeChapterId) && window.ZWChapterList && typeof window.ZWChapterList.getActiveChapterId === 'function') {
+          var listActiveId = window.ZWChapterList.getActiveChapterId();
+          if (listActiveId && chapters.some(function (c) { return c && c.id === listActiveId; })) {
+            activeChapterId = listActiveId;
+            state.activeChapterId = listActiveId;
+          }
         }
         activeChapter = chapters.find(function (c) { return c && c.id === activeChapterId; }) || chapters[0];
       }
@@ -232,9 +247,10 @@
     categories.forEach(function (c) { catLabelMap[c.id] = c.label; });
 
     var html = [];
-    html.push('<div class="zw-rp-row">');
+    html.push('<div class="zw-rp-row zw-rp-wiki-toolbar">');
     html.push('<input id="zw-rp-wiki-search" type="text" class="zw-rp-input" placeholder="Wiki 検索..." aria-label="Story Wiki を検索" value="' + escapeHtml(state.wikiSearch) + '" />');
     html.push('<button id="zw-rp-wiki-add" type="button" class="zw-rp-btn">+ Wikiページ</button>');
+    html.push('<button id="zw-right-expand-wiki" type="button" class="zw-rp-btn zw-rp-btn--with-icon" title="Story Wiki を広い画面（2カラム）で開く" aria-label="Story Wiki を広い画面で開く"><i data-lucide="maximize-2" aria-hidden="true"></i><span>広く開く</span></button>');
     html.push('</div>');
 
     html.push('<div class="zw-rp-pills" role="group" aria-label="カテゴリ絞り込み">');
@@ -399,10 +415,17 @@
     body.innerHTML = html.join('');
   }
 
+  function renderPaneIcons(root) {
+    if (!root || !window.lucide || typeof window.lucide.createIcons !== 'function') return;
+    if (!root.querySelector('i[data-lucide]')) return;
+    try {
+      window.lucide.createIcons({ icons: window.lucide.icons, root: root });
+    } catch (_) { /* ignore */ }
+  }
+
   function refreshRightPane() {
     var pane = document.getElementById('zw-right-pane');
     var body = document.getElementById('zw-right-pane-body');
-    var expandBtn = document.getElementById('zw-right-expand-wiki');
     if (!pane || !body) return;
 
     document.querySelectorAll('.zw-right-tab').forEach(function (tab) {
@@ -410,14 +433,11 @@
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
-    if (expandBtn) {
-      expandBtn.hidden = state.rightTab !== 'wiki';
-    }
-
     if (!state.rightOpen) return;
 
     if (state.rightTab === 'wiki') {
       renderWikiTab(body);
+      renderPaneIcons(body);
     } else if (state.rightTab === 'inspector') {
       renderInspectorTab(body);
     } else {
@@ -532,10 +552,14 @@
         '</span>' +
         (stageId ? '<span class="zw-lp-chapter-stage">stage: ' + escapeHtml(stageId) + '</span>' : '') +
         '</button>' +
-        '<button type="button" class="zw-lp-chapter-rename-btn" data-zw-ch-rename="' + escapeHtml(ch.id) + '" title="章名を変更" aria-label="章名を変更">&#x270E;</button>' +
+        '<span class="zw-lp-chapter-actions">' +
+        '<button type="button" class="zw-lp-chapter-rename-btn" data-zw-ch-rename="' + escapeHtml(ch.id) + '" title="章名を変更" aria-label="「' + escapeHtml(title) + '」の章名を変更">&#x270E;</button>' +
+        '<button type="button" class="zw-lp-chapter-delete-btn" data-zw-ch-delete="' + escapeHtml(ch.id) + '" title="章を削除" aria-label="「' + escapeHtml(title) + '」を削除"><i data-lucide="trash-2" aria-hidden="true"></i></button>' +
+        '</span>' +
         '</div>'
       );
     }).join('');
+    renderPaneIcons(chapterList);
   }
 
   function applyLeftPaneState() {
@@ -623,6 +647,7 @@
     state.zen = next;
     if (next) {
       document.documentElement.setAttribute('data-zen-immersion', 'true');
+      if (!state.headerPinned) setHeaderRevealed(false);
     } else {
       document.documentElement.removeAttribute('data-zen-immersion');
     }
@@ -720,11 +745,22 @@
     if (!target) return;
 
     state.activeChapterId = target.id;
+
+    // 章ごとの本文を編集している間（slice / focus）は、執筆面の本文も選んだ章へ切り替える
+    var isFocus = document.documentElement.getAttribute('data-ui-mode') === 'focus';
+    var isSlice = document.documentElement.getAttribute('data-zw-chapter-editor-sync') === 'slice';
+    if ((isFocus || isSlice) && window.ZWChapterList && typeof window.ZWChapterList.navigateToChapterId === 'function') {
+      window.ZWChapterList.navigateToChapterId(target.id);
+      refreshLeftPane();
+      refreshBreadcrumb();
+      if (state.rightOpen) refreshRightPane();
+      return;
+    }
+
     refreshLeftPane();
     refreshBreadcrumb();
     if (state.rightOpen) refreshRightPane();
 
-    var isFocus = document.documentElement.getAttribute('data-ui-mode') === 'focus';
     if (isFocus && window.ZWChapterList && typeof window.ZWChapterList.navigateTo === 'function') {
       window.ZWChapterList.navigateTo(chapterIdx);
       return;
@@ -803,6 +839,45 @@
     input.addEventListener('blur', function () {
       commit(true);
     });
+  }
+
+  /**
+   * 左ナビから章を削除する。確認のうえ ZWChapterList 経由で ChapterStore.deleteChapter を呼び、
+   * 編集中の章を消した場合は隣の章（無ければ空本文）へ安全に戻す。
+   */
+  function deleteChapterFromLeftPane(chapterId) {
+    var chStore = getChapterStore();
+    var ctx = resolveCurrentContext();
+    if (!chStore || !ctx.parentDoc || !chapterId) return;
+    var chapters = chStore.getChaptersForDoc(ctx.parentDoc.id) || [];
+    var target = chapters.find(function (c) { return c && c.id === chapterId; });
+    if (!target) return;
+
+    var title = getChapterDisplayName(target);
+    var isLast = chapters.length === 1;
+    var message = '「' + title + '」を削除しますか？\nこの章の本文も削除され、元に戻せません。' +
+      (isLast ? '\n（最後の章のため、削除後の本文は空になります）' : '');
+    if (!window.confirm(message)) return;
+
+    var removed = false;
+    if (window.ZWChapterList && typeof window.ZWChapterList.deleteChapterById === 'function') {
+      removed = window.ZWChapterList.deleteChapterById(chapterId);
+    } else if (typeof chStore.deleteChapter === 'function') {
+      removed = chStore.deleteChapter(chapterId);
+      try {
+        window.dispatchEvent(new CustomEvent('ZWChapterStoreChanged'));
+      } catch (_) { /* ignore */ }
+    }
+    if (!removed) {
+      notifyEditor('章を削除できませんでした');
+      return;
+    }
+
+    if (state.activeChapterId === chapterId) state.activeChapterId = null;
+    refreshLeftPane();
+    refreshBreadcrumb();
+    if (state.rightOpen) refreshRightPane();
+    notifyEditor('「' + title + '」を削除しました');
   }
 
   function handleLeftIoAction(action) {
@@ -919,6 +994,12 @@
     var chapterList = document.getElementById('zw-left-chapter-list');
     if (chapterList) {
       chapterList.addEventListener('click', function (e) {
+        var deleteBtn = e.target.closest('[data-zw-ch-delete]');
+        if (deleteBtn) {
+          e.stopPropagation();
+          deleteChapterFromLeftPane(deleteBtn.getAttribute('data-zw-ch-delete'));
+          return;
+        }
         var renameBtn = e.target.closest('[data-zw-ch-rename]');
         if (renameBtn) {
           e.stopPropagation();
@@ -980,13 +1061,14 @@
     var closeBtn = document.getElementById('zw-right-close');
     if (closeBtn) closeBtn.addEventListener('click', closeRightPane);
 
-    var expandBtn = document.getElementById('zw-right-expand-wiki');
-    if (expandBtn) expandBtn.addEventListener('click', expandStoryWiki);
-
     var body = document.getElementById('zw-right-pane-body');
     if (!body) return;
 
     body.addEventListener('click', function (e) {
+      if (e.target.closest('#zw-right-expand-wiki')) {
+        expandStoryWiki();
+        return;
+      }
       var catBtn = e.target.closest('[data-zw-wcat]');
       if (catBtn) {
         state.wikiFilter = catBtn.getAttribute('data-zw-wcat') || 'all';
@@ -1100,9 +1182,6 @@
         };
         chStore.updateChapterMeta(ctx.activeChapter.id, patch);
         if (isLeftPaneOpen()) refreshLeftPane();
-        if (window.ZWWorkbenchEditor && typeof window.ZWWorkbenchEditor.syncChapterHeader === 'function') {
-          window.ZWWorkbenchEditor.syncChapterHeader();
-        }
       }
     });
   }
@@ -1157,6 +1236,195 @@
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
     });
+  }
+
+  function getHeaderEl() {
+    return document.getElementById('zw-slim-header');
+  }
+
+  function getHeaderBarHeight() {
+    var header = getHeaderEl();
+    var h = header ? header.getBoundingClientRect().height : 0;
+    return h > 0 ? h : 38;
+  }
+
+  function isHeaderSuppressed() {
+    var html = document.documentElement;
+    return state.zen ||
+      html.getAttribute('data-reader-overlay-open') === 'true' ||
+      html.getAttribute('data-memo-lab-open') === 'true' ||
+      html.getAttribute('data-embed') === 'true';
+  }
+
+  function headerHasKeyboardFocus() {
+    var header = getHeaderEl();
+    var active = document.activeElement;
+    if (!header || !active || !header.contains(active)) return false;
+    try {
+      return active.matches(':focus-visible');
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /**
+   * Reader の「編集に戻る」をヘッダーの Reader ボタンと同じ画面座標へ置くための基準値。
+   * ヘッダーは非表示中も transform/visibility で隠すだけなので、横位置は常に測定できる。
+   */
+  function updateReaderAnchor() {
+    var header = getHeaderEl();
+    var btn = document.getElementById('zw-header-reader-btn');
+    if (!header || !btn) return;
+    var hr = header.getBoundingClientRect();
+    var br = btn.getBoundingClientRect();
+    if (!br.width || !hr.width) return;
+    var rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--zw-reader-anchor-right', Math.max(0, Math.round(hr.right - br.right)) + 'px');
+    rootStyle.setProperty('--zw-reader-anchor-top', Math.max(0, Math.round(br.top - hr.top)) + 'px');
+    rootStyle.setProperty('--zw-reader-anchor-min-width', Math.round(br.width) + 'px');
+    rootStyle.setProperty('--zw-reader-anchor-height', Math.round(br.height) + 'px');
+  }
+
+  function setHeaderRevealed(next) {
+    var html = document.documentElement;
+    clearTimeout(_headerHideTimer);
+    _headerHideTimer = 0;
+    if (state.headerRevealed === next) return;
+    state.headerRevealed = next;
+    if (next) {
+      html.setAttribute('data-zw-header-revealed', 'true');
+      updateReaderAnchor();
+    } else {
+      html.removeAttribute('data-zw-header-revealed');
+    }
+  }
+
+  function revealHeader() {
+    clearTimeout(_headerHideTimer);
+    _headerHideTimer = 0;
+    if (isHeaderSuppressed()) return;
+    setHeaderRevealed(true);
+  }
+
+  function canHideHeader() {
+    if (state.headerPinned) return false;
+    if (headerHasKeyboardFocus()) return false;
+    if (_lastPointerY >= 0 && _lastPointerY <= getHeaderBarHeight() + HEADER_HIDE_MARGIN_PX &&
+      !isHeaderSuppressed()) {
+      return false;
+    }
+    return true;
+  }
+
+  function scheduleHeaderHide(delay) {
+    clearTimeout(_headerHideTimer);
+    _headerHideTimer = setTimeout(function () {
+      _headerHideTimer = 0;
+      if (canHideHeader()) setHeaderRevealed(false);
+    }, typeof delay === 'number' ? delay : HEADER_HIDE_DELAY_MS);
+  }
+
+  function hideHeaderNow() {
+    if (state.headerPinned) return;
+    setHeaderRevealed(false);
+  }
+
+  function setHeaderPinned(next) {
+    state.headerPinned = !!next;
+    var html = document.documentElement;
+    if (state.headerPinned) {
+      html.setAttribute('data-zw-header-pinned', 'true');
+      setHeaderRevealed(true);
+    } else {
+      html.removeAttribute('data-zw-header-pinned');
+      scheduleHeaderHide();
+    }
+    var pinBtn = document.getElementById('zw-header-pin-btn');
+    if (pinBtn) {
+      pinBtn.setAttribute('aria-pressed', state.headerPinned ? 'true' : 'false');
+      pinBtn.setAttribute('aria-label', state.headerPinned ? 'ヘッダーの固定表示を解除' : 'ヘッダーを固定表示');
+    }
+    updateReaderAnchor();
+  }
+
+  function toggleHeaderFromKeyboard() {
+    var header = getHeaderEl();
+    if (state.headerRevealed && header && header.contains(document.activeElement)) {
+      hideHeaderNow();
+      focusEditorSurface();
+      return;
+    }
+    if (isHeaderSuppressed()) return;
+    revealHeader();
+    var first = document.getElementById('zw-header-left-toggle');
+    if (first) {
+      // スタイルを同期確定させてから（visibility: visible になってから）フォーカスを移す
+      void window.getComputedStyle(first).visibility;
+      first.focus({ focusVisible: true });
+    }
+  }
+
+  function bindHeaderReveal() {
+    var header = getHeaderEl();
+    document.addEventListener('mousemove', function (e) {
+      _lastPointerY = e.clientY;
+      if (e.clientY <= HEADER_REVEAL_EDGE_PX) {
+        revealHeader();
+        return;
+      }
+      if (!state.headerRevealed || state.headerPinned) return;
+      if (e.clientY > getHeaderBarHeight() + HEADER_HIDE_MARGIN_PX) {
+        if (!_headerHideTimer) scheduleHeaderHide();
+      } else {
+        clearTimeout(_headerHideTimer);
+        _headerHideTimer = 0;
+      }
+    }, { passive: true });
+
+    if (header) {
+      header.addEventListener('focusout', function () {
+        setTimeout(function () {
+          if (state.headerRevealed && !header.contains(document.activeElement)) scheduleHeaderHide(120);
+        }, 0);
+      });
+      header.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !state.headerPinned) {
+          e.preventDefault();
+          e.stopPropagation();
+          hideHeaderNow();
+          focusEditorSurface();
+        }
+      });
+    }
+
+    var pinBtn = document.getElementById('zw-header-pin-btn');
+    if (pinBtn) {
+      pinBtn.addEventListener('click', function () {
+        setHeaderPinned(!state.headerPinned);
+      });
+    }
+
+    window.addEventListener('resize', updateReaderAnchor, { passive: true });
+  }
+
+  function handleOverlayTransition() {
+    var readerOpen = document.documentElement.getAttribute('data-reader-overlay-open') === 'true';
+    if (readerOpen) {
+      updateReaderAnchor();
+      clearTimeout(_headerHideTimer);
+      _headerHideTimer = 0;
+      return;
+    }
+    if (isHeaderSuppressed()) {
+      if (!state.headerPinned) setHeaderRevealed(false);
+      return;
+    }
+    // Reader から戻った直後: カーソルがヘッダー帯にあれば Reader ボタンを同じ位置に戻す
+    if (_lastPointerY >= 0 && _lastPointerY <= getHeaderBarHeight()) {
+      revealHeader();
+    } else if (state.headerRevealed) {
+      scheduleHeaderHide();
+    }
   }
 
   function bindHeaderAndShortcuts() {
@@ -1217,6 +1485,11 @@
     }
 
     document.addEventListener('keydown', function (e) {
+      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && (e.key === 'H' || e.key === 'h' || e.code === 'KeyH')) {
+        e.preventDefault();
+        toggleHeaderFromKeyboard();
+        return;
+      }
       if (e.altKey && e.shiftKey && (e.key === 'Z' || e.key === 'z')) {
         e.preventDefault();
         toggleZenMode();
@@ -1248,14 +1521,17 @@
       if (state.rightOpen) {
         refreshRightPane();
       }
-      if (window.ZWWorkbenchEditor && typeof window.ZWWorkbenchEditor.syncChapterHeader === 'function') {
-        window.ZWWorkbenchEditor.syncChapterHeader();
-      }
     }, 80);
   }
 
   function bindObservers() {
+    var lastReaderOpen = document.documentElement.getAttribute('data-reader-overlay-open') === 'true';
     var htmlObserver = new MutationObserver(function () {
+      var readerOpenNow = document.documentElement.getAttribute('data-reader-overlay-open') === 'true';
+      if (readerOpenNow !== lastReaderOpen) {
+        lastReaderOpen = readerOpenNow;
+        handleOverlayTransition();
+      }
       if (document.documentElement.getAttribute('data-left-nav-state') === 'category' && state.leftOpen) {
         state.leftOpen = false;
         applyLeftPaneState();
@@ -1292,6 +1568,7 @@
     bindRightPaneEvents();
     bindResizeHandle();
     bindHeaderAndShortcuts();
+    bindHeaderReveal();
     bindObservers();
     refreshBreadcrumb();
     syncHeaderButtons();
@@ -1301,6 +1578,9 @@
         window.lucide.createIcons({ icons: window.lucide.icons });
       } catch (_) { /* ignore */ }
     }
+    updateReaderAnchor();
+    // web font / icon 置換後の幅変化に追従
+    setTimeout(updateReaderAnchor, 300);
   }
 
   window.ZWWorkbenchShell = {
@@ -1316,6 +1596,10 @@
     selectWikiEntry: selectWikiEntry,
     expandStoryWiki: expandStoryWiki,
     toggleZenMode: toggleZenMode,
+    revealHeader: revealHeader,
+    hideHeader: hideHeaderNow,
+    setHeaderPinned: setHeaderPinned,
+    isHeaderPinned: function () { return state.headerPinned; },
     refreshBreadcrumb: refreshBreadcrumb,
     refreshRightPane: refreshRightPane,
     getActiveContext: resolveCurrentContext
