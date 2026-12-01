@@ -538,6 +538,31 @@
     </div>
   </div>
 
+  <!-- Phase 3: 本文 [[語句]] ポップオーバー & 2カラム Story Wiki シート -->
+  <div id="zw-wiki-popover" class="zw-wiki-popover" role="dialog" aria-label="Story Wiki ポップオーバー" hidden></div>
+  <div id="zw-wiki-sheet" class="zw-wiki-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="zw-wiki-sheet-title" hidden>
+    <div class="zw-wiki-sheet">
+      <div class="zw-wiki-sheet__header">
+        <div class="zw-wiki-sheet__heading">
+          <h2 id="zw-wiki-sheet-title" class="zw-wiki-sheet__title">Story Wiki</h2>
+          <span class="zw-rp-meta-badge">2カラム閲覧・編集</span>
+        </div>
+        <div class="zw-right-pane__actions">
+          <button type="button" id="zw-ws-new-btn" class="zw-rp-btn">+ Wikiページ</button>
+          <button type="button" id="zw-ws-close-btn" class="zw-right-close-btn" aria-label="Story Wiki シートを閉じる">&#x2715;</button>
+        </div>
+      </div>
+      <div class="zw-wiki-sheet__main">
+        <div class="zw-wiki-sheet__sidebar">
+          <input id="zw-ws-search" type="text" class="zw-rp-input" placeholder="用語を検索..." aria-label="Story Wiki を検索" />
+          <div id="zw-ws-cats" class="zw-rp-pills" role="group" aria-label="Wikiカテゴリ絞り込み"></div>
+          <div id="zw-ws-list" class="zw-rp-list" style="flex:1;max-height:none;" role="listbox" aria-label="Story Wiki 記事一覧"></div>
+        </div>
+        <div id="zw-ws-detail" class="zw-wiki-sheet__canvas"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ヘルプモーダル -->
   <div id="help-modal" class="modal-overlay" style="display: none" role="dialog" aria-labelledby="help-modal-title"
     aria-modal="true">
@@ -701,6 +726,7 @@
   <script defer src="js/app.js"></script>
   <script defer src="js/workbench-shell.js"></script>
   <script defer src="js/workbench-settings.js"></script>
+  <script defer src="js/workbench-wiki.js"></script>
   <script defer src="js/design-cockpit.js"></script>
   <!-- Lucide Icons -->
   <script defer src="vendor/lucide.min.js"></script>

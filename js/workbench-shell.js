@@ -260,6 +260,9 @@
 
       if (active) {
         var activeCat = catLabelMap[active.category || 'term'] || (active.category || '用語');
+        var backlinks = (window.ZWWorkbenchWiki && typeof window.ZWWorkbenchWiki.findChapterBacklinks === 'function')
+          ? window.ZWWorkbenchWiki.findChapterBacklinks(active)
+          : [];
         html.push('<div class="zw-rp-card">');
         html.push('<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">');
         html.push('<h3 class="zw-rp-card__title">' + escapeHtml(active.title || '無題') + '</h3>');
@@ -270,6 +273,18 @@
         } else {
           html.push('<div style="color:var(--zw-text-faint);">本文はまだありません。「広く開く」から編集できます。</div>');
         }
+        if (backlinks.length > 0) {
+          html.push('<div style="padding-top:6px;border-top:1px solid var(--zw-border);display:flex;flex-direction:column;gap:4px;">');
+          html.push('<span class="zw-rp-field__label">登場章</span>');
+          html.push('<div class="zw-rp-pills">');
+          backlinks.forEach(function (b) {
+            html.push('<button type="button" class="zw-rp-pill" data-zw-rp-backlink="' + escapeHtml(b.chapterId) + '" data-zw-rp-backidx="' + b.chapterIndex + '">' + escapeHtml(b.title) + '</button>');
+          });
+          html.push('</div></div>');
+        }
+        html.push('<div style="display:flex;justify-content:flex-end;padding-top:4px;">');
+        html.push('<button type="button" class="zw-lp-link-btn" data-zw-rp-edit-wiki="' + escapeHtml(active.id) + '">編集（広く開く）</button>');
+        html.push('</div>');
         html.push('</div>');
       }
     }
@@ -563,7 +578,19 @@
     }
   }
 
+  function selectWikiEntry(entryId) {
+    if (!entryId) return;
+    state.activeWikiId = entryId;
+    if (state.rightOpen && state.rightTab === 'wiki') {
+      refreshRightPane();
+    }
+  }
+
   function expandStoryWiki() {
+    if (window.ZWWorkbenchWiki && typeof window.ZWWorkbenchWiki.openSheet === 'function') {
+      window.ZWWorkbenchWiki.openSheet(state.activeWikiId);
+      return;
+    }
     if (window.sidebarManager && typeof window.sidebarManager._ensureAccordionGadgetInitialized === 'function') {
       window.sidebarManager._ensureAccordionGadgetInitialized('structure');
     }
@@ -976,16 +1003,40 @@
       if (addBtn) {
         var storage = getStorage();
         if (storage && typeof storage.createStoryWikiEntry === 'function') {
+          var existing = (typeof storage.loadStoryWiki === 'function') ? (storage.loadStoryWiki() || []) : [];
+          var base = '新しい設定';
+          var candidate = base;
+          var seq = 2;
+          while (existing.some(function (it) { return it && String(it.title || '').trim().toLowerCase() === candidate.toLowerCase(); })) {
+            candidate = base + ' ' + seq;
+            seq += 1;
+          }
           var created = storage.createStoryWikiEntry({
-            title: '新しい設定 ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+            title: candidate,
             category: state.wikiFilter === 'all' ? 'term' : state.wikiFilter,
             content: ''
           });
           if (created && created.id) {
             state.activeWikiId = created.id;
+            try { window.dispatchEvent(new CustomEvent('ZenWriterStoryWikiUpdated')); } catch (_) { /* ignore */ }
             refreshRightPane();
           }
         }
+        return;
+      }
+      var editWikiBtn = e.target.closest('[data-zw-rp-edit-wiki]');
+      if (editWikiBtn) {
+        if (window.ZWWorkbenchWiki && typeof window.ZWWorkbenchWiki.openSheet === 'function') {
+          window.ZWWorkbenchWiki.openSheet(editWikiBtn.getAttribute('data-zw-rp-edit-wiki'));
+        }
+        return;
+      }
+      var backlinkBtn = e.target.closest('[data-zw-rp-backlink]');
+      if (backlinkBtn) {
+        navigateToChapterFromLeftPane(
+          backlinkBtn.getAttribute('data-zw-rp-backlink'),
+          parseInt(backlinkBtn.getAttribute('data-zw-rp-backidx'), 10) || 0
+        );
         return;
       }
       var jumpWikiBtn = e.target.closest('[data-zw-jump-wiki]');
@@ -1173,7 +1224,9 @@
         var readerOpen = document.documentElement.getAttribute('data-reader-overlay-open') === 'true';
         var settingsModal = document.getElementById('settings-modal');
         var settingsOpen = settingsModal && settingsModal.style.display !== 'none';
-        if (!paletteOpen && !readerOpen && !settingsOpen) {
+        var wikiSheet = document.getElementById('zw-wiki-sheet');
+        var wikiSheetOpen = wikiSheet && !wikiSheet.hidden;
+        if (!paletteOpen && !readerOpen && !settingsOpen && !wikiSheetOpen) {
           e.preventDefault();
           toggleZenMode(false);
         }
@@ -1249,10 +1302,12 @@
     closeLeftPane: closeLeftPane,
     toggleLeftPane: toggleLeftPane,
     refreshLeftPane: refreshLeftPane,
+    navigateToChapter: navigateToChapterFromLeftPane,
     openRightPane: openRightPane,
     closeRightPane: closeRightPane,
     toggleRightPane: toggleRightPane,
     setRightTab: setRightTab,
+    selectWikiEntry: selectWikiEntry,
     expandStoryWiki: expandStoryWiki,
     toggleZenMode: toggleZenMode,
     refreshBreadcrumb: refreshBreadcrumb,

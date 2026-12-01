@@ -140,6 +140,18 @@
       }
     },
     {
+      id: 'workbench-wiki-sheet',
+      label: 'Story Wiki を広い2カラムで開く',
+      description: '中央2カラムの Story Wiki 閲覧・編集シートを開く',
+      keywords: 'wiki story 広い 2カラム 設定資料 シート',
+      category: 'UI操作',
+      execute: () => {
+        if (window.ZWWorkbenchWiki && typeof window.ZWWorkbenchWiki.openSheet === 'function') {
+          window.ZWWorkbenchWiki.openSheet();
+        }
+      }
+    },
+    {
       id: 'toggle-toolbar',
       label: 'コマンドパレットを開く',
       description: '旧ツールバー互換コマンド。現在はコマンドパレットを開く',
