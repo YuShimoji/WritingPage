@@ -332,6 +332,9 @@
     state.sheetOpen = true;
     state.statusText = '';
     sheet.hidden = false;
+    if (window.ZWEdgeHover && typeof window.ZWEdgeHover.dismiss === 'function') {
+      window.ZWEdgeHover.dismiss('left');
+    }
 
     if (opts.createTitle) {
       createNewEntry(opts.createTitle);

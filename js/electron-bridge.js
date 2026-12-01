@@ -53,6 +53,30 @@
                 window.print();
                 break;
 
+            case 'menu:toggle-workbench-left':
+                if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleLeftPane === 'function') {
+                    window.ZWWorkbenchShell.toggleLeftPane();
+                }
+                break;
+
+            case 'menu:toggle-right-wiki':
+                if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleRightPane === 'function') {
+                    window.ZWWorkbenchShell.toggleRightPane('wiki');
+                }
+                break;
+
+            case 'menu:toggle-right-inspector':
+                if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleRightPane === 'function') {
+                    window.ZWWorkbenchShell.toggleRightPane('inspector');
+                }
+                break;
+
+            case 'menu:toggle-zen-immersion':
+                if (window.ZWWorkbenchShell && typeof window.ZWWorkbenchShell.toggleZenMode === 'function') {
+                    window.ZWWorkbenchShell.toggleZenMode();
+                }
+                break;
+
             case 'menu:toggle-sidebar': {
                 if (window.sidebarManager && typeof window.sidebarManager.toggleSidebar === 'function') {
                     window.sidebarManager.toggleSidebar();

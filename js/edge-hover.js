@@ -152,6 +152,14 @@
     return html.getAttribute('data-reader-overlay-open') === 'true';
   }
 
+  function isWorkbenchSurfaceBlockingEdgeHover() {
+    if (html.getAttribute('data-left-pane-open') === 'true') return true;
+    if (html.getAttribute('data-zen-immersion') === 'true') return true;
+    var wikiSheet = document.getElementById('zw-wiki-sheet');
+    if (wikiSheet && !wikiSheet.hidden) return true;
+    return false;
+  }
+
   function isElectronHost() {
     return !!(window.electronAPI && window.electronAPI.isElectron) ||
       !!(document.body && document.body.classList.contains('is-electron'));
@@ -173,7 +181,7 @@
   }
 
   function handleElectronRailHover(e) {
-    if (!isElectronHost() || !isFocusMode() || isReaderOverlayOpen()) return;
+    if (!isElectronHost() || !isFocusMode() || isReaderOverlayOpen() || isWorkbenchSurfaceBlockingEdgeHover()) return;
     if (isSidebarNormallyOpen()) return;
     if (e) {
       if (typeof e.clientX === 'number') lastPointer.x = e.clientX;
@@ -267,6 +275,7 @@
   }
 
   function isPointInNormalSidebarRail(x, y) {
+    if (isWorkbenchSurfaceBlockingEdgeHover()) return false;
     var rail = document.getElementById('sidebar-edge-rail');
     if (rail) {
       var rect = rail.getBoundingClientRect();
@@ -304,7 +313,7 @@
       return;
     }
 
-    if (isReaderOverlayOpen()) {
+    if (isReaderOverlayOpen() || isWorkbenchSurfaceBlockingEdgeHover()) {
       clearLeftDwellIfInactive();
       return;
     }
@@ -361,7 +370,7 @@
 
   function runDwellAction(edge) {
     if (edge === 'top' && shouldSkipTopEdgeDwell()) return;
-    if (edge === 'left' && isSidebarNormallyOpen()) return;
+    if (edge === 'left' && (isSidebarNormallyOpen() || isWorkbenchSurfaceBlockingEdgeHover())) return;
 
     showEdge(edge);
 
@@ -460,12 +469,11 @@
   function setupUIHoverGuard() {
     var sidebarRail = document.getElementById('sidebar-edge-rail');
     var sidebar = document.getElementById('sidebar');
-    var sidebarRail = document.getElementById('sidebar-edge-rail');
 
     if (sidebarRail) {
       var handleSidebarRailHover = function (e) {
         if (!e || typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
-        if (isFocusMode() || isReaderOverlayOpen()) return;
+        if (isFocusMode() || isReaderOverlayOpen() || isWorkbenchSurfaceBlockingEdgeHover()) return;
         if (!isPointInNormalSidebarRail(e.clientX, e.clientY)) return;
         lastPointer.x = e.clientX;
         lastPointer.y = e.clientY;
@@ -732,8 +740,12 @@
         return m.attributeName === 'data-sidebar-open';
       });
       if (hasSidebarStateChange) syncSidebarOpenState();
+      if (isWorkbenchSurfaceBlockingEdgeHover()) hideEdge('left');
       updateGlowVisibility(onlyReaderOverlay);
-    }).observe(html, { attributes: true, attributeFilter: ['data-ui-mode', 'data-reader-overlay-open', 'data-sidebar-open'] });
+    }).observe(html, {
+      attributes: true,
+      attributeFilter: ['data-ui-mode', 'data-reader-overlay-open', 'data-sidebar-open', 'data-left-pane-open', 'data-zen-immersion']
+    });
 
   }
 

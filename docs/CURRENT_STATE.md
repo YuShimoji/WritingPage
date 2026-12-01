@@ -2,13 +2,13 @@
 
 <!-- CURRENT_STATE_LIVE_START -->
 
-更新: 2026-12-01 / 再改修 Phase 1〜4（執筆面ダイレクト章見出し・`[[Wiki]]` ボタン付きフローティングバー・IME安全 `/` ブロック挿入メニュー・Story Wiki 2カラムシート・本文 `[[語句]]` ポップオーバー・左ナビ純化・ライブ設定モーダル・3テーマ階調・スリムヘッダー・右参照ペイン・没入モード）を `writingpage-narrativegen-connection` に実装・検証済み。
+更新: 2026-12-01 / 再改修 Phase 1〜5（3領域ワークベンチ・執筆面直接章見出し・IME安全 `/` メニュー・Story Wiki 2カラムシート・本文 `[[語句]]` ポップオーバー・左ナビ純化・ライブ設定モーダル・Electron メニュー連動・Stage-1 旧UI整理・正本4冊同期）を `writingpage-narrativegen-connection` に実装・検証済み。
 
 ## いまいる場所
 
 | 観点 | 現在地 |
 | --- | --- |
-| 再改修 Phase 1〜4 (2026-12-01) | [tokens.css](../css/tokens.css)・[workbench-shell.css](../css/workbench-shell.css)・[workbench-shell.js](../js/workbench-shell.js)・[workbench-settings.js](../js/workbench-settings.js)・[workbench-wiki.js](../js/workbench-wiki.js) に続き、Phase 4 で [workbench-editor.js](../js/workbench-editor.js) 追加と [RichTextTurndownRules.js](../js/modules/editor/RichTextTurndownRules.js) 更新を実施。執筆面章タイトル直編ヘッダー（`#zw-chapter-header`、メタバッジ連動）・フローティングバー `[[ ]]` Wikiボタン（`#wysiwyg-wikilink` + `[[...]]` 保持）・IME安全行頭 `/` 挿入メニュー（`#zw-slash-menu`、見出し2/区切り/引用/分岐 `.chapter-link`/Wiki）を実装し、lint・unit 66・smoke・build・関連E2E 12本 90件 pass（[Phase 1](../e2e/workbench-shell-phase1.spec.js)〜[Phase 4](../e2e/workbench-shell-phase4.spec.js)）。 |
+| 再改修 Phase 1〜5 (2026-12-01) | Phase 1〜4（[tokens.css](../css/tokens.css)・[workbench-shell.css](../css/workbench-shell.css)・[workbench-shell.js](../js/workbench-shell.js)・[workbench-settings.js](../js/workbench-settings.js)・[workbench-wiki.js](../js/workbench-wiki.js)・[workbench-editor.js](../js/workbench-editor.js)・[RichTextTurndownRules.js](../js/modules/editor/RichTextTurndownRules.js)）に加え、Phase 5 で Stage-1 旧 UI 整理（未使用 `#show-toolbar` 削除、`#zw-left-pane`/没入/`#zw-wiki-sheet` 表示中の左端ホバー抑止、Stage-2 互換枠の `data-legacy-compat` 明示）、[electron/main.js](../electron/main.js)・[electron-bridge.js](../js/electron-bridge.js) へのワークベンチ導線追加、正本4冊（[INVARIANTS.md](INVARIANTS.md)・[INTERACTION_NOTES.md](INTERACTION_NOTES.md)・[UI_SURFACE_AND_CONTROLS.md](UI_SURFACE_AND_CONTROLS.md)・本ファイル）の同期を完了。lint・unit 66・smoke・dist build・[Phase 1](../e2e/workbench-shell-phase1.spec.js)〜[Phase 5](../e2e/workbench-shell-phase5.spec.js) を含む関連E2E 17本 191件 pass。 |
 | MDプレビュー | 並べる配置をやめ、開いている間は執筆面と同じ位置・幅・文字組みで入れ替わる切り替え式にした（開く瞬間は同期描画、開いている間は次フレーム更新、`編集に戻る`で復帰）。プレビュー中は読み取り専用（2026-11-15 に本人が現状維持で確定）。あわせて下線の保存、ダークテーマの光彩・影、狭幅で非表示の3点を修正。リファクタは Turndown ルールを `RichTextTurndownRules.js` へ切り出し、傍点/ルビ変換を `ZWInlineHtmlPostMarkdown.applyKentenRuby` に一本化。関連E2E 251件・unit 56件・lint pass。記録は [`verification/2026-11-04/preview-effect-visibility.md`](verification/2026-11-04/preview-effect-visibility.md)。 |
 | Git / 開発ブランチ | `writingpage-narrativegen-connection` の実装版は `9cb4adf`。NarrativeGen の原稿入出力・Reader、章末編集の保存、文字組みと Story Wiki の調整を含む。`main` の `0dc5ef7` は変換器・試験データと当時の再開手順まで。旧 Windows 候補の source は `c61d9c0d46c25b074bab963305f085bd5e837174`。 |
 | ブランチ統一 (2026-11-15) | main = origin/main。docs スリム化 `52bfb8e` と参照切れ修正を ff 統合。旧 cascade / feature 系25本・`.windsurf` worktree 15本・stash 3件・リモート slim ブランチは、全 ref の bundle と未コミット差分・stash patch を `D:\AI-Runs\WritingPage\removed\20261115\`（`all-refs.bundle` + `refs.txt`）へ退避してから削除。残りは `codex/*`（ローカル2本・リモート4本。10月候補で一部のみ採用）と、その worktree `D:\AI-Runs\WritingPage\worktree-2966f3-20261005`。 |
@@ -48,7 +48,7 @@ Windows版 0.3.32（Electron 35.7.5、x64）の通常表示で、表示中の章
 
 | 作業 | 目的と次に可能になること |
 | --- | --- |
-| 再改修 Phase 5 の着手（旧 UI 整理・正本同期） | Phase 5（旧 Focus/Dock/6カテゴリUI整理、[INVARIANTS.md](INVARIANTS.md)・[INTERACTION_NOTES.md](INTERACTION_NOTES.md)・[UI_SURFACE_AND_CONTROLS.md](UI_SURFACE_AND_CONTROLS.md) 同期、全E2E・実機確認）へ進む |
+| Stage-2 旧ガジェット UI の段階退役 | 互換保持した `#sidebar` 6カテゴリ / `#dock-panel-left` / `#focus-chapter-panel` 依存 E2E と `scripts/dev-check.js` 契約の移行方針を決め、完全撤去へ進むか判定する |
 | 新候補の本人操作感レビュー | 保存・復帰の技術確認済み候補で、WikiやDocumentsの使い心地を判断する。起動は検証資料の隔離profile指定経路を使い、旧固定build先と混同しない |
 | 次の切り出し（1回1クラスタ） | ルビ/傍点・DSL モーダル/ブロック挿入・リンク挿入・フローティングツールバー/書式状態同期（`RichTextRubyKentenActions.js` / `RichTextDslActions.js` / `RichTextLinkActions.js` / `RichTextFloatingToolbarActions.js`）は切り出し済み（`editor-wysiwyg.js` 2895→1944行。lint・unit 56・関連E2E・build 確認、リンクは実ブラウザで差し込み・モーダル開閉も確認）。`editor-wysiwyg.js` 内の次の候補は未選定（`_showWikiComplete` 周辺の Wiki 補完など）。他の大物は `storage.js` 1928 / `story-wiki.js` 1655 / `sidebar-manager.js` 1602 / `floating-memo-field.js` 1513 行。 |
 | 未採用Rich候補の限定評価 | Enter後の太字解除や選択toolbar等は今回未採用（差分は上記 `codex/*` に残る）。実際に困る場面を再現し、一括統合せず必要な差分を選ぶ |

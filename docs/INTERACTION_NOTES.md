@@ -65,11 +65,20 @@
 ## 現在 deferred の手動確認
 
 - Reader ボタンのスタイル一貫性 (session 37 で機能修正済み、見た目の確認のみ)
-- Focus 左パネル間隔の体感確認 (ユーザーの実使用ウィンドウサイズで)
+- Electron 実機ウィンドウでのスリムヘッダー・右参照ペイン幅・ウィンドウ操作アイランド表示の視覚確認
+- 実日本語 IME（Microsoft IME 等）での直接編集章タイトル確定と行頭 `/` 挿入メニューの操作感確認
 
 ## UI 表面・コントロール台帳
 
 ウィンドウ単位の表面一覧、`WritingTools` 登録との整合、同一機能の二重入口（削減時の判断材料）は [`UI_SURFACE_AND_CONTROLS.md`](UI_SURFACE_AND_CONTROLS.md) を参照する。本ファイルは **状態モデル（軸の定義）** の正本とし、DOM ごとの台帳はそちらに分離する。
+
+---
+
+## 2026-12-01: 3領域ワークベンチ UI（現行正本）
+
+- Phase 1〜5 の現行ユーザー向け操作面は **スリムヘッダー / 左文書・章ペイン / 中央執筆面 / 右参照ペイン / 2カラム Story Wiki シート / ライブ設定モーダル / 没入モード / Reader オーバーレイ** で構成する。下の Session 121 節は互換保持対象（`#sidebar`・`#dock-panel-left`・`#focus-chapter-panel`）の仕様として保持する。
+- 通常執筆時は `#zw-slim-header`（38px）から左ナビ・Story Wiki・章情報・Reader・`F2`・没入（`Alt+Shift+Z` / `Esc`）・設定へ 1 手で到達でき、`#zw-left-pane` / 没入モード / `#zw-wiki-sheet` の展開中は旧 `#sidebar-edge-rail` の左端ホバー展開を抑止する。
+- 執筆面は `#zw-chapter-header`（章タイトル直接編集・メタバッジ連動）、選択フローティングバー `#wysiwyg-toolbar`（`[[Wiki]]` 囲み `#wysiwyg-wikilink` 含む）、IME 非干渉の行頭 `/` スラッシュ挿入メニュー `#zw-slash-menu`、非破壊 `[[語句]]` ポップオーバー `#zw-wiki-popover` を標準導線とする。
 
 ---
 

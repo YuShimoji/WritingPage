@@ -162,8 +162,8 @@
   </header>
   <button type="button" id="zw-zen-exit-btn" class="zw-zen-exit-btn" aria-label="没入モードを解除">没入を解除 (Esc)</button>
   <div class="app-container">
-    <!-- 左ドックパネル (SP-076) -->
-    <aside class="dock-panel-left" id="dock-panel-left" role="complementary" aria-label="左パネル">
+    <!-- 左ドックパネル (SP-076 / Stage-2 legacy compat) -->
+    <aside class="dock-panel-left" id="dock-panel-left" data-legacy-compat="true" role="complementary" aria-label="左パネル">
       <div class="dock-panel-left__header">
         <span class="dock-panel-left__title">パネル</span>
         <button class="dock-panel-left__close-btn" id="dock-left-close" title="閉じる">
@@ -175,8 +175,8 @@
       <div class="dock-resize-handle" id="dock-left-resize-handle"></div>
     </aside>
 
-    <!-- サイドバー -->
-    <aside class="sidebar" id="sidebar" role="complementary" aria-label="設定パネル">
+    <!-- サイドバー (Stage-2 legacy compat / Local Mod host) -->
+    <aside class="sidebar" id="sidebar" data-legacy-compat="true" role="complementary" aria-label="設定パネル">
       <div class="sidebar-dock-controls" id="sidebar-dock-controls">
         <button class="dock-move-btn" id="dock-move-sidebar" title="サイドバーを反対側に移動">
           <i data-lucide="panel-right" aria-hidden="true"></i>
@@ -316,8 +316,8 @@
     <div class="sidebar-edge-rail" id="sidebar-edge-rail" aria-hidden="true"></div>
     <div class="dock-resize-handle dock-resize-handle--sidebar" id="dock-sidebar-resize-handle"></div>
 
-    <!-- Focusモード: チャプターリストパネル (SP-070/SP-071) -->
-    <aside class="focus-chapter-panel" id="focus-chapter-panel" role="complementary" aria-label="チャプターリスト">
+    <!-- Focusモード: チャプターリストパネル (SP-070/SP-071 / Stage-2 legacy compat) -->
+    <aside class="focus-chapter-panel" id="focus-chapter-panel" data-legacy-compat="true" role="complementary" aria-label="チャプターリスト">
       <div class="focus-chapter-panel__header">
         <span class="focus-chapter-panel__title">チャプター</span>
         <div class="focus-chapter-panel__header-actions" role="group" aria-label="チャプターパネル操作">
@@ -508,11 +508,6 @@
       </div>
       <div id="zw-right-pane-body" class="zw-right-pane__body"></div>
     </aside>
-    <!-- メインハブ用スロット（Focus では非表示。Alt+W / 上端エッジホバー / コマンドパレットから開く） -->
-    <button id="show-toolbar" class="show-toolbar-fab" type="button"
-      aria-label="クイックツールパネルを開く" title="クイックツール (Alt+W)">
-      <i data-lucide="layout-grid" aria-hidden="true"></i>
-    </button>
   </div>
 
   <!-- 設定モーダル -->

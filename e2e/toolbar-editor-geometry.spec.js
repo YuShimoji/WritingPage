@@ -65,17 +65,20 @@ test.describe('chrome vs editor-container geometry', () => {
     const m = await page.evaluate(() => {
       const sidebar = document.getElementById('sidebar');
       const chrome = document.querySelector('.sidebar-chrome-toolbar');
+      const header = document.getElementById('zw-slim-header');
       if (!sidebar || !chrome) return null;
       const sr = sidebar.getBoundingClientRect();
+      const hr = header ? header.getBoundingClientRect() : { bottom: 0 };
       const padTop = getComputedStyle(sidebar).paddingTop.trim();
       return {
         sidebarTop: sr.top,
+        headerBottom: hr.bottom,
         paddingTop: padTop,
         chromeInSidebar: !!chrome.closest('#sidebar')
       };
     });
     expect(m).toBeTruthy();
-    expect(m.sidebarTop).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.sidebarTop - m.headerBottom)).toBeLessThanOrEqual(1);
     expect(m.chromeInSidebar).toBe(true);
     const padPx = parseCssPx(m.paddingTop);
     expect(Number.isFinite(padPx)).toBe(true);

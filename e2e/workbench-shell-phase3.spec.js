@@ -11,7 +11,8 @@ test.describe('Workbench Shell Phase 3', () => {
       window.ZWWorkbenchShell &&
       window.ZWWorkbenchWiki &&
       window.ZenWriterEditor &&
-      window.ZenWriterEditor.richTextEditor
+      window.ZenWriterEditor.richTextEditor &&
+      window.ZenWriterEditor.richTextEditor.isWysiwygMode === true
     ), { timeout: 15000 });
   });
 

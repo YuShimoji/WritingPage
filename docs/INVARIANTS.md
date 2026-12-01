@@ -6,6 +6,17 @@
 
 ## UX / Algorithmic Invariants
 
+## 2026-12-01 Override: 3-Region Workbench Shell（現行正本）
+
+- Session 121 の「常設上部 chrome なし / left-edge hover のみ」制約は本節で更新され、Phase 1〜5 で統合した **3領域ワークベンチ**（`css/tokens.css`・`css/workbench-shell.css`・`js/workbench-shell.js`・`js/workbench-settings.js`・`js/workbench-wiki.js`・`js/workbench-editor.js`）が現行の第一級 UI 正本。
+- **1行スリムヘッダー & 没入モード**: `#zw-slim-header`（高さ `--zw-header-height: 38px`）に文書/章パンくず・左ナビ開閉・Story Wiki・章情報・Reader・`F2`・没入モード（`Alt+Shift+Z` / `Esc`, `data-zen-immersion='true'`）・ライブ設定を収める。Electron では `body.is-electron .zw-slim-header` を `-webkit-app-region: no-drag`（右余白 `136px`）に保ち、ウィンドウ移動は引き続き `#electron-window-drag-handle`（右上 controls island 表示・操作時のみ `drag`）に限定する。
+- **3領域着脱ワークベンチ**: 左ペイン `#zw-left-pane`（200〜360px、文書・章ナビ専用、旧 `#sidebar` と排他）、中央執筆面（`#zw-chapter-header` 直接章タイトル編集 + `#wysiwyg-editor` + IME安全行頭 `/` 挿入メニュー `#zw-slash-menu` + 選択フローティングバー `#wysiwyg-toolbar` と `#wysiwyg-wikilink`）、右参照ペイン `#zw-right-pane`（280〜560px、Story Wiki / 章情報 `wp-ng-0.3` / アウトライン）。1040px 以下は左右ペインを自動オーバーレイ表示する。
+- **Story Wiki 導線**: 右参照ペインから 1クリックで中央2カラム `#zw-wiki-sheet` へ展開でき、本文中の `[[語句]]` は非破壊ポップオーバー `#zw-wiki-popover` で参照・作成できる。
+- **ライブ設定モーダル**: `#settings-modal`（`js/workbench-settings.js`）に文字組み・紙面・執筆補助・ローカルMod設定を集約し、既定 `すべて` タブで `#settings-gadgets-panel`（`plugin-manager` トグル群）の可視性を保つ。
+- **Visual Tokens**: `dark`（Ink Dark）/ `light`（Paper Light）/ `sepia`（Sepia）の Quiet Literary Editorial 階調（標準 `17px` / `line-height: 1.85` / `wrap-ch: 42rem`）。
+- **Editor / Turndown 不変条件追加**: `RichTextTurndownRules.js` は `[[...]]` を `\[\[...\]\]` へエスケープせず保持する（単一角括弧エスケープは維持）。`#wysiwyg-toolbar` は `#editor-classic-layer` の外かつ直前（`#zw-chapter-header` の直後）に置き、`#wysiwyg-editor` からの `Shift+Tab` 到達性を保つ。`#zw-slash-menu` は文中の `/` や IME 変換中（`compositionstart`〜`compositionend` / `e.isComposing`）に開かない。
+- **旧 UI 段階整理**: Stage 1 で未使用 FAB `#show-toolbar` を削除し、`#zw-left-pane`・没入モード・`#zw-wiki-sheet` 表示中の `#sidebar-edge-rail` 左端ホバー展開を抑止。Stage 2 互換保持（`data-legacy-compat="true"`）として `#sidebar`（6カテゴリ互換・ローカルModホスト）、`#dock-panel-left`、`#focus-chapter-panel` を段階移行まで維持する。
+
 ## Session 129: Left Nav Category Mapping
 
 - Left nav の category anchor は、active category の `label` / `icon` / `panelId` / gadget loadout と常に同じ対象を指す。`sections` は `セクション` + `list-tree` + `sections-gadgets-panel` + `SectionsNavigator`、`structure` は `構造` + `file-text` + `structure-gadgets-panel` + Documents / Outline / StoryWiki / LinkGraph / SnapshotManager 系を持つ。

@@ -205,7 +205,9 @@ body.is-electron .sidebar {
   font-family: var(--zw-font-sans);
 }
 
-body.is-electron .sidebar-edge-rail {
+.sidebar-edge-rail,
+body.is-electron .sidebar-edge-rail,
+.dock-panel-left {
   top: var(--zw-header-height) !important;
   height: calc(100vh - var(--zw-header-height)) !important;
 }
@@ -225,6 +227,9 @@ body.is-electron .sidebar-edge-rail {
   }
 }
 
+html[data-left-pane-open='true'] .sidebar-edge-rail,
+html[data-reader-overlay-open='true'] .sidebar-edge-rail,
+html[data-memo-lab-open='true'] .sidebar-edge-rail,
 html[data-zen-immersion='true'] .sidebar,
 html[data-zen-immersion='true'] .sidebar-nav-back-rail,
 html[data-zen-immersion='true'] .sidebar-edge-rail,
@@ -233,6 +238,7 @@ html[data-zen-immersion='true'] .zw-left-pane-resize,
 html[data-zen-immersion='true'] .zw-right-pane,
 html[data-zen-immersion='true'] .zw-right-pane-resize {
   display: none !important;
+  pointer-events: none !important;
 }
 
 html[data-zen-immersion='true'] .main-content {

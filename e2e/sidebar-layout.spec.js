@@ -179,7 +179,7 @@ test.describe('Sidebar Layout', () => {
 
     await page.mouse.move(2, 72);
     await page.waitForTimeout(80);
-    await page.mouse.move(18, 34, { steps: 1 });
+    await page.mouse.move(18, 42, { steps: 1 });
     await page.waitForTimeout(160);
 
     const state = await page.evaluate(() => {

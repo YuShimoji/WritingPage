@@ -141,6 +141,11 @@ function buildMenu() {
         {
             label: 'シェル(&V)',
             submenu: [
+                { label: '左ナビ（文書・章）(&N)', click: () => sendToRenderer('menu:toggle-workbench-left') },
+                { label: 'Story Wiki を開く / 閉じる(&W)', click: () => sendToRenderer('menu:toggle-right-wiki') },
+                { label: '章情報を開く / 閉じる(&I)', click: () => sendToRenderer('menu:toggle-right-inspector') },
+                { label: '没入モード(&Z)', accelerator: 'Alt+Shift+Z', click: () => sendToRenderer('menu:toggle-zen-immersion') },
+                { type: 'separator' },
                 { label: '左ナビ(&S)', accelerator: 'CmdOrCtrl+B', click: () => sendToRenderer('menu:toggle-sidebar') },
                 { label: 'コマンドパレット(&P)', accelerator: 'F2', click: () => sendToRenderer('menu:open-command-palette') },
                 { label: '左ナビのルートへ戻る(&R)', click: () => sendToRenderer('menu:return-left-nav-root') },
