@@ -160,6 +160,14 @@
         return '<' + t + ' data-zw-align="' + v + '">' + content + '</' + t + '>';
       }
     });
+
+    // Story Wiki [[...]] 構文は Markdown テキストとしてエスケープせず保持する
+    if (typeof turndownService.escape === 'function') {
+      var origEscape = turndownService.escape.bind(turndownService);
+      turndownService.escape = function (string) {
+        return origEscape(string).replace(/\\\[\\\[((?:(?!\\\[|\\\]|\n).)+)\\\]\\\]/g, '[[$1]]');
+      };
+    }
   }
 
   var api = { install: install };

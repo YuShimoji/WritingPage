@@ -1100,6 +1100,9 @@
         };
         chStore.updateChapterMeta(ctx.activeChapter.id, patch);
         if (isLeftPaneOpen()) refreshLeftPane();
+        if (window.ZWWorkbenchEditor && typeof window.ZWWorkbenchEditor.syncChapterHeader === 'function') {
+          window.ZWWorkbenchEditor.syncChapterHeader();
+        }
       }
     });
   }
@@ -1245,6 +1248,9 @@
       if (state.rightOpen) {
         refreshRightPane();
       }
+      if (window.ZWWorkbenchEditor && typeof window.ZWWorkbenchEditor.syncChapterHeader === 'function') {
+        window.ZWWorkbenchEditor.syncChapterHeader();
+      }
     }, 80);
   }
 
@@ -1311,7 +1317,8 @@
     expandStoryWiki: expandStoryWiki,
     toggleZenMode: toggleZenMode,
     refreshBreadcrumb: refreshBreadcrumb,
-    refreshRightPane: refreshRightPane
+    refreshRightPane: refreshRightPane,
+    getActiveContext: resolveCurrentContext
   };
 
   if (document.readyState === 'loading') {
