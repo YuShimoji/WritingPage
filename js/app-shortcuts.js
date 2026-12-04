@@ -36,6 +36,89 @@
             return false;
         }
 
+        function isInRichEditor(target) {
+            const rich = document.getElementById('wysiwyg-editor');
+            return !!(rich && target && rich.contains(target));
+        }
+
+        function notify(message, duration) {
+            const editor = window.ZenWriterEditor;
+            if (editor && typeof editor.showNotification === 'function') {
+                editor.showNotification(message, duration || 1500);
+            }
+        }
+
+        /** 手動保存（Documents の「保存」・コマンドパレットの「保存」と同じ経路） */
+        function saveNow() {
+            let ok = false;
+            try {
+                const guard = window.ZWContentGuard;
+                const editor = window.ZenWriterEditor;
+                if (guard && typeof guard.ensureSaved === 'function') {
+                    guard.ensureSaved({ snapshot: false });
+                    ok = typeof guard.getLastSaveResult === 'function'
+                        ? guard.getLastSaveResult().ok !== false
+                        : true;
+                } else if (editor && typeof editor.saveContent === 'function') {
+                    editor.saveContent();
+                    ok = true;
+                }
+            } catch (err) {
+                logger.error('手動保存に失敗:', err);
+                ok = false;
+            }
+            notify(ok ? '保存しました' : '保存に失敗しました', ok ? 1500 : 3000);
+        }
+
+        /**
+         * 執筆面に属する操作をここで実行する。
+         * 以前は「執筆面側で処理される」前提で握りつぶすだけだったが、capture 段階で
+         * stopPropagation するため執筆面へは届かず、太字・斜体・保存・文字サイズの
+         * ショートカットがどれも効かなかった。
+         * @returns {'handled'|'pass'|null} handled=実行済み / pass=触らずに流す / null=対象外
+         */
+        function runEditorOwnedKeybind(keybindId, e) {
+            const editor = window.ZenWriterEditor;
+            switch (keybindId) {
+                case 'editor.bold':
+                case 'editor.italic': {
+                    const rich = editor && editor.richTextEditor;
+                    if (rich && typeof rich.executeCommand === 'function' && isInRichEditor(e.target)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        rich.executeCommand(keybindId === 'editor.bold' ? 'bold' : 'italic');
+                        return 'handled';
+                    }
+                    // Markdown ソースや入力欄では、その面の既定動作へ渡す
+                    return 'pass';
+                }
+                case 'editor.save':
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!e.repeat) saveNow();
+                    return 'handled';
+                case 'editor.font.increase':
+                case 'editor.font.decrease':
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (editor && typeof editor.adjustGlobalFontSize === 'function') {
+                        editor.adjustGlobalFontSize(keybindId === 'editor.font.increase' ? 1 : -1);
+                    }
+                    return 'handled';
+                case 'editor.font.reset': {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (editor && typeof editor.setGlobalFontSize === 'function') {
+                        const defaults = (window.ZenWriterStorage && window.ZenWriterStorage.DEFAULT_SETTINGS) || {};
+                        editor.setGlobalFontSize(defaults.fontSize || 16);
+                    }
+                    return 'handled';
+                }
+                default:
+                    return null;
+            }
+        }
+
         function clearRetiredShellState() {
             if (document.body && document.body.hasAttribute('data-top-chrome-visible')) {
                 document.body.removeAttribute('data-top-chrome-visible');
@@ -67,6 +150,10 @@
                     ];
 
                     if (inFormControl && !allowInFormControl.includes(keybindId)) {
+                        return;
+                    }
+
+                    if (runEditorOwnedKeybind(keybindId, e)) {
                         return;
                     }
 
@@ -112,15 +199,6 @@
                             break;
 
                         case 'ui.mode.exit':
-                            break;
-
-                        case 'editor.save':
-                        case 'editor.bold':
-                        case 'editor.italic':
-                        case 'editor.font.increase':
-                        case 'editor.font.decrease':
-                        case 'editor.font.reset':
-                            // editor.jsで処理される
                             break;
 
                         case 'writing.scene.prev':
@@ -248,8 +326,8 @@
                 }
             }
 
-            // Ctrl+Shift+Z: 最後のスナップショットから復元
-            if (e.ctrlKey && e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+            // Ctrl+Alt+Z: 最後のスナップショットから復元（Ctrl+Shift+Z はやり直しに使う）
+            if (e.ctrlKey && e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
                 e.preventDefault();
                 restoreLastSnapshot();
             }

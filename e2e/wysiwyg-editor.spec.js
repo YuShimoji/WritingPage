@@ -635,6 +635,82 @@ test.describe('WYSIWYG Editor', () => {
     });
   });
 
+  // 実画面で見つけた不具合の回帰: 見出しは CSS で太字のため、Enter 時の書式解除が
+  // トグルで逆に太字を入れ、見出し直後の段落と保存値（**）を壊していた。
+  test('Enter after a heading does not leak bold into the following paragraphs', async ({ page }) => {
+    const wysiwygEditor = page.locator('#wysiwyg-editor');
+    await resetWysiwygEditor(page);
+
+    await page.keyboard.type('# Chapter One');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(50);
+    await page.keyboard.type('first paragraph');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(50);
+    await page.keyboard.type('second paragraph');
+
+    await expect(wysiwygEditor.locator('h1')).toHaveText('Chapter One');
+    await expect(wysiwygEditor.locator('b, strong')).toHaveCount(0);
+    await switchToTextarea(page);
+    const textareaContent = await page.locator('#editor').inputValue();
+    expect(textareaContent).toContain('first paragraph');
+    expect(textareaContent).not.toContain('**');
+  });
+
+  test('Enter still ends an explicit bold run on the next line', async ({ page }) => {
+    const wysiwygEditor = page.locator('#wysiwyg-editor');
+    await resetWysiwygEditor(page);
+
+    await page.keyboard.press('Control+b');
+    await page.keyboard.type('bold line');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(50);
+    await page.keyboard.type('plain line');
+
+    await expect(wysiwygEditor.locator('b, strong')).toHaveText('bold line');
+    await switchToTextarea(page);
+    const textareaContent = await page.locator('#editor').inputValue();
+    expect(textareaContent).toContain('**bold line**');
+    expect(textareaContent).not.toContain('**plain line');
+  });
+
+  // 実画面で見つけた不具合の回帰: ショートカット振り分けが capture 段階で握りつぶし、
+  // 太字・斜体・やり直しが執筆面へ届いていなかった（既存 E2E はボタン経由で検出できない）。
+  test('Ctrl+B and Ctrl+I reach the rich editor from the keyboard', async ({ page }) => {
+    const wysiwygEditor = page.locator('#wysiwyg-editor');
+    await resetWysiwygEditor(page);
+
+    await page.keyboard.type('alpha');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Control+b');
+    await expect(wysiwygEditor.locator('b, strong')).toHaveText('alpha');
+    await page.keyboard.press('Control+i');
+    await expect(wysiwygEditor.locator('i, em')).toHaveText('alpha');
+  });
+
+  test('Ctrl+Shift+Z redoes instead of asking to restore a snapshot', async ({ page }) => {
+    const wysiwygEditor = page.locator('#wysiwyg-editor');
+    await resetWysiwygEditor(page);
+    let dialogSeen = false;
+    page.on('dialog', async (dialog) => {
+      dialogSeen = true;
+      await dialog.dismiss();
+    });
+    await page.evaluate(() => {
+      window.ZenWriterStorage.addSnapshot('snapshot that must not be offered');
+    });
+
+    await page.keyboard.type('alpha');
+    await page.keyboard.press('Space');
+    await page.keyboard.type('beta');
+    await page.keyboard.press('Control+z');
+    await expect(wysiwygEditor).not.toContainText('beta');
+    await page.keyboard.press('Control+Shift+z');
+
+    await expect(wysiwygEditor).toContainText('beta');
+    expect(dialogSeen).toBe(false);
+  });
+
   test('heading shortcut converts # on the initial empty first line to H1', async ({ page }) => {
     const wysiwygEditor = page.locator('#wysiwyg-editor');
     await expect(wysiwygEditor).toBeVisible();

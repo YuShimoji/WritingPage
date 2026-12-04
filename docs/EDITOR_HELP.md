@@ -193,7 +193,8 @@ Zen Writer のエディタおよび補助機能（HUD、画像挿入、フォン
 | F1 | ヘルプモーダルを開く |
 | Ctrl+F | 検索パネル開閉 |
 | Ctrl+Shift+F | 全文検索パネル開閉 |
-| Ctrl+Shift+Z | 最後のスナップショットから復元 |
+| Ctrl+Shift+Z | やり直し |
+| Ctrl+Alt+Z | 最後のスナップショットから復元 |
 | F2 | command palette を表示してフォーカス |
 | Esc | command palette / モーダル・再生オーバーレイを閉じる |
 | Ctrl+S | 保存 |

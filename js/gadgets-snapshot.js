@@ -52,7 +52,7 @@
       var hint = document.createElement('span');
       hint.style.fontSize = '0.6875rem';
       hint.style.opacity = '0.6';
-      hint.textContent = L.RESTORE_SHORTCUT_HINT || 'Ctrl+Shift+Z: 復元';
+      hint.textContent = L.RESTORE_SHORTCUT_HINT || 'Ctrl+Alt+Z: 復元';
 
       header.appendChild(btn);
       header.appendChild(hint);

@@ -40,11 +40,13 @@
       metaKey: false,
       description: '全文検索パネル開閉'
     },
+    // Ctrl+Shift+Z は「やり直し」に使う（FR-007）。以前はここが同じキーで、
+    // capture 段階で先に取られるため、やり直しが効かず復元確認が出ていた。
     'snapshot.restore': {
       key: 'z',
-      altKey: false,
+      altKey: true,
       ctrlKey: true,
-      shiftKey: true,
+      shiftKey: false,
       metaKey: false,
       description: '最後のスナップショットから復元'
     },

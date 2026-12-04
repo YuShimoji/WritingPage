@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * 最後のスナップショットから復元（Ctrl+Shift+Z）
+     * 最後のスナップショットから復元（Ctrl+Alt+Z）
      * 復元前に現在の内容を自動でスナップショット保存
      */
     function restoreLastSnapshot() {

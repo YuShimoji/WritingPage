@@ -310,7 +310,7 @@
       label: 'スナップショットから復元',
       description: '最後のスナップショットから復元',
       keywords: 'バックアップ 履歴 自動保存履歴',
-      shortcut: 'Ctrl+Shift+Z / Cmd+Shift+Z',
+      shortcut: 'Ctrl+Alt+Z',
       category: 'ファイル操作',
       execute: () => {
         if (window.ZenWriterEditor && typeof window.ZenWriterEditor.restoreLastSnapshot === 'function') {

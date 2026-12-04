@@ -47,7 +47,7 @@ window.UILabels = {
     CLICK_TO_PREVIEW: 'クリックでプレビュー',
     EMPTY_CONTENT: '（空）',
     CLOSE: '閉じる',
-    RESTORE_SHORTCUT_HINT: 'Ctrl+Shift+Z: 復元',
+    RESTORE_SHORTCUT_HINT: 'Ctrl+Alt+Z: 復元',
     NO_IMAGES: '画像はまだ挿入されていません。画像を貼り付けるとここに一覧表示されます。',
     NO_WIKI_PAGES: 'Wikiページはまだありません。新規作成してください。',
     SEARCH_NO_RESULTS: '検索結果が見つかりません。',

@@ -1025,10 +1025,25 @@
 
             // 改行後に書式をクリアする (非同期: ブラウザの段落生成後)
             setTimeout(() => {
-              if (wasBold) document.execCommand('bold', false, null);
-              if (wasItalic) document.execCommand('italic', false, null);
-              if (wasUnderline) document.execCommand('underline', false, null);
-              if (wasStrikeThrough) document.execCommand('strikeThrough', false, null);
+              // 解除するのは「改行先でまだ有効な書式」だけ。execCommand はトグルなので、
+              // 改行前の状態だけを見て無条件に呼ぶと、既に切れている書式を逆に入れてしまう。
+              // 見出しは CSS で太字のため改行前の queryCommandState('bold') が true になり、
+              // 見出し直後の段落へ <b> が混入していた（保存値にも ** が入る）。
+              var stillActive = function (cmd) {
+                try { return document.queryCommandState(cmd); } catch (_) { return false; }
+              };
+              var inHeadingNow = false;
+              var nowSel = window.getSelection();
+              if (nowSel && nowSel.rangeCount > 0) {
+                var nowNode = nowSel.getRangeAt(0).startContainer;
+                var nowEl = nowNode.nodeType === Node.TEXT_NODE ? nowNode.parentElement : nowNode;
+                inHeadingNow = !!(nowEl && nowEl.closest && nowEl.closest('h1, h2, h3, h4, h5, h6'));
+              }
+              // 見出しを途中で割った場合は改行先も見出しで、その太字は書式ではなく見出しの体裁
+              if (wasBold && !inHeadingNow && stillActive('bold')) document.execCommand('bold', false, null);
+              if (wasItalic && stillActive('italic')) document.execCommand('italic', false, null);
+              if (wasUnderline && stillActive('underline')) document.execCommand('underline', false, null);
+              if (wasStrikeThrough && stillActive('strikeThrough')) document.execCommand('strikeThrough', false, null);
 
               // decor-* span の外にカーソルを移動（effectPersistDecorAcrossNewline 時は継続のためスキップ）
               if (decorSpan && !persistDecorAcrossNewline) {
