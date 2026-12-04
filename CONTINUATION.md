@@ -38,4 +38,4 @@
 
 - 実装commit: `e9fb250`。HEAD はこの文書を追加したcommit。
 - テスト: lint・unit 66・smoke・build、Phase 1〜5 の E2E 19件 pass、関連 E2E 14本は124件中123件 pass（残る1件は変更前から失敗）。この文書の追加ではテストを再実行していない。
-- 上流: `writingpage-narrativegen-connection` を origin へpush後、`git rev-list --left-right --count HEAD...@{u}` が `0 0`。
+- 上流: GitHub 上でこのリポジトリが公開（PUBLIC）設定のため、共通の Git 規則に従い未push。本人が公開設定の扱いを決めるまで `@{u}` より先行する。
