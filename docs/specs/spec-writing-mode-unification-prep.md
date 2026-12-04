@@ -35,7 +35,7 @@
 ## SSOT 整理（現状評価）
 
 ### 現状の実質 SSOT
-- 進行状況/検証事実: `docs/CURRENT_STATE.md`
+- 進行状況/検証事実: `CONTINUATION.md`
 - 不変条件: `docs/INVARIANTS.md`
 - 状態モデル説明: `docs/INTERACTION_NOTES.md`
 - 機能台帳: `docs/FEATURE_REGISTRY.md`
@@ -48,7 +48,7 @@
 ### このプロジェクトで合理的な SSOT 設計
 - `INVARIANTS`: 破ってはいけない条件のみ
 - `INTERACTION_NOTES`: 用語・状態モデル（説明）
-- `CURRENT_STATE`: セッション事実・検証履歴
+- `CONTINUATION.md`: セッション事実・検証履歴
 - `FEATURE_REGISTRY`: 機能 ID と実装参照
 - 本ドキュメント: プラン前の意思決定メモ（固定事項と未決定事項の境界）
 
@@ -160,7 +160,7 @@
 
 ## 依存・参照
 
-- `docs/CURRENT_STATE.md`
+- `CONTINUATION.md`
 - `docs/INVARIANTS.md`
 - `docs/INTERACTION_NOTES.md`
 - `docs/FEATURE_REGISTRY.md`

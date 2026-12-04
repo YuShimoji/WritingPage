@@ -42,7 +42,7 @@
     "pct": 100,
     "cat": "core",
     "file": "docs/ROADMAP.md",
-    "summary": "機能ロードマップ。現在地と次スライス選定は CURRENT_STATE.md / USER_REQUEST_LEDGER.md を優先する"
+    "summary": "機能ロードマップ。現在地と次スライス選定は CONTINUATION.md / USER_REQUEST_LEDGER.md を優先する"
   },
   {
     "id": "SP-010",

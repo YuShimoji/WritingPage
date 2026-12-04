@@ -1,4 +1,4 @@
-# STATUS_AND_HANDOFF.md
+# STATUS_SEMANTICS.md
 Ruleset-Version: v22
 Status: canonical
 
@@ -124,8 +124,9 @@ Report what became easier, safer, or more real for the actual artifact path.
 
 ## Live-state hygiene
 
-`docs/CURRENT_STATE.md` is a live control surface, not an append-only session
-transcript. Update its live block by replacement at an outcome checkpoint.
+The root `CONTINUATION.md` is the live control surface, not an append-only session
+transcript. Update it by replacement at an outcome checkpoint, within the shared
+state-document headings and limits.
 Dated proof belongs in the existing verification/archive paths or Git history.
 Do not create a separate docs-only handoff commit after every product commit;
 include the current-state update in the outcome delivery unless the user's task

@@ -7,7 +7,7 @@ product behavior work: sync gates, Git identity checks, commit/push separation,
 incident triage boundaries, and handoff prompt shape.
 
 This file does not replace `CORE_RULESET.md`, `DECISION_GATES.md`, or
-`STATUS_AND_HANDOFF.md`. It adds operational rules for cases where a thread can
+`STATUS_SEMANTICS.md`. It adds operational rules for cases where a thread can
 accidentally mix product implementation with maintenance, security, identity, or
 publication work.
 

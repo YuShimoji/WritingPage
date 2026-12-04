@@ -60,7 +60,7 @@
 - **`NEXT_WORK_SHORTHAND` 失敗モード**: 残作業レビューや次回作業導線が `P0/P1`、commit/test/path、または「こちら側で未処理なし」の短文に縮退し、各作業の目的・効果・必要条件・現在状態・次の動きが本文だけで分からない状態。ユーザーは何を選ぶと何が軽くなるか判断できず、次回の作業開始がまた status 確認から始まる。
   - 予防: `残作業` / `次回` / `優先順位` / `レビューしてください` が出たときは、作業ごとに目的・効果・必要条件・現在の状態・次の動きを自然文で説明する。**表は任意で固定列名は不要**。assistant が今すぐ動ける候補と user review 待ちを混ぜない。
 - **完了報告の論理鎖**: 何が完了したか / 意図的に変えていないこと / workflow への効果 / 根拠 / 残る不確実性 / 次に動く主体 / user 返答後に assistant が閉じる作業 — これらの鎖が自然文で繋がっているか closeout 前に確認する。鎖が切れたまま「確認してください」「次をお願いします」で終えない。file path / line number は根拠として後ろに置くだけで、`meaning` の代替にしない。固定見出しを出力する要求ではない。
-- **Prompt fragmentation の防止**: 監修 Prompt は micro-step の列ではなく 1 outcome package とする。開発側は package 内の関連修正・検証・CURRENT_STATE live block・Git follow-through を完了してから checkpoint を出し、軽微な中間報告で停止しない
+- **Prompt fragmentation の防止**: 監修 Prompt は micro-step の列ではなく 1 outcome package とする。開発側は package 内の関連修正・検証・CONTINUATION.md・Git follow-through を完了してから checkpoint を出し、軽微な中間報告で停止しない
 
 ## 現在 deferred の手動確認
 

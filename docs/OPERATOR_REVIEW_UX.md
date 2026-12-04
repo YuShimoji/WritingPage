@@ -6,7 +6,7 @@ Version: v1.9 Outcome Package / Creative Direction Gate
 This document defines how an assistant asks for human review, consumes freeform
 feedback, and returns to autonomous work in this repository. It complements
 `docs/OPERATOR_WORKFLOW.md`, `docs/INTERACTION_NOTES.md`, and
-`docs/ai/STATUS_AND_HANDOFF.md`.
+`docs/ai/STATUS_SEMANTICS.md`.
 
 ## Review Card
 
@@ -109,5 +109,5 @@ When an Operation Cockpit report is used, include review state explicitly:
   emit a next-agent prompt unless the handoff gate is actually satisfied
 
 `docs/RUNTIME_STATE.md` remains intentionally absent. Runtime and restart facts
-belong in `docs/CURRENT_STATE.md`; Operation Cockpit is a report shape, not a
+belong in `CONTINUATION.md`; Operation Cockpit is a report shape, not a
 new persistent runtime-state file.

@@ -25,7 +25,7 @@ The left navigation pane groups the existing Markdown files by practical review 
 
 Start here when you want to understand whether the Markdown set gives a usable project overview:
 
-- [Current State](CURRENT_STATE.md): read only the live block first for current outcome, readiness, open gate, and restart route.
+- [Continuation](../CONTINUATION.md): read first for current outcome, readiness, open gate, and restart route.
 - [Project Cockpit](PROJECT_COCKPIT.md): stable routes to UI review and evidence surfaces; it does not duplicate current status.
 - [Project Overview Map](PROJECT_OVERVIEW.md): where to read implementation history, current progress, future work, and gaps.
 - [Visual Evidence Index](VISUAL_EVIDENCE_INDEX.md): screenshot evidence status, generated capture locations, and a future committed layout.

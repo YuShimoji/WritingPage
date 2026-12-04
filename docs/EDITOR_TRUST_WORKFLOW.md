@@ -1,6 +1,6 @@
 # Editor Trust Workflow
 
-Zen Writer の保存信頼性を説明する短い入口。実装上の不変条件は `docs/INVARIANTS.md`、UI 状態モデルと報告形式は `docs/INTERACTION_NOTES.md`、現在の作業状態は `docs/CURRENT_STATE.md` を正とする。
+Zen Writer の保存信頼性を説明する短い入口。実装上の不変条件は `docs/INVARIANTS.md`、UI 状態モデルと報告形式は `docs/INTERACTION_NOTES.md`、現在の作業状態は `CONTINUATION.md` を正とする。
 
 ## 保存モデル
 

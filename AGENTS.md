@@ -1,19 +1,19 @@
 # AGENTS.md
 # Codex adapter. Keep thin.
-# Canonical source of truth lives in `docs/CURRENT_STATE.md`, `docs/ai/*.md`, and role-limited project docs.
+# Canonical source of truth lives in `CONTINUATION.md`, `docs/ai/*.md`, and role-limited project docs.
 
 ## Read order on restart
-1. `docs/CURRENT_STATE.md` の live block（履歴は必要な証拠を探す時だけ読む）
+1. `CONTINUATION.md`
 2. `docs/INVARIANTS.md`（破ってはいけない条件・責務境界・テスト作法）
 3. `docs/INTERACTION_NOTES.md`（UI 状態モデル・手動確認・報告形式）
 4. 必要時のみ `docs/USER_REQUEST_LEDGER.md` / `docs/ROADMAP.md`
 
 ## Adapter rules
-- Do not restate the whole ruleset here. Reporting style and closeout chain live in `docs/ai/STATUS_AND_HANDOFF.md` and `docs/INTERACTION_NOTES.md`.
+- Do not restate the whole ruleset here. Reporting style and closeout chain live in `docs/ai/STATUS_SEMANTICS.md` and `docs/INTERACTION_NOTES.md`.
 - Review Card / freeform review intake / long-run autonomy rules live in `docs/OPERATOR_REVIEW_UX.md`.
 - Agent-wide behavior rules live in `docs/ai/*.md`; read them when the task touches agent workflow, decision gates, handoff, or option generation.
-- Project facts, session state, and restart direction are anchored in `docs/CURRENT_STATE.md`.
-- Removed stale restart magnets must not be recreated; use `docs/CURRENT_STATE.md` instead.
+- Project facts, session state, and restart direction are anchored in `CONTINUATION.md`.
+- Removed stale restart magnets must not be recreated; use `CONTINUATION.md` instead.
 - Read-only phases stay read-only.
 - Selection of a proposed item is not implementation approval.
 - Human-owned creative/manual work does not become assistant-owned by default.

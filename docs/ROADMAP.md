@@ -16,13 +16,13 @@
 
 ## 現在の状態
 
-- E2E: 全件数は `npx playwright test --list` で確認。最新スナップは `CURRENT_STATE`「検証結果」を正とする
+- E2E: 全件数は `npx playwright test --list` で確認。最新スナップは `CONTINUATION.md`「検証結果」を正とする
 - CI: accepted H2 head `c37c8ae` のbranch CI run `30115646286` はsuccess。main integrationのdocumentation-only closeout commitもexact final HEADの通常remote acceptanceがsuccessしてからcompleteとする。過去のcurrent-main baseline `cf4b432` / run `29198025986` もsuccess
 - コア機能: 95% 成熟
 - ガジェット: built-in 25個 + Local Gadget Mod 3個（`MarkdownPreview` / `HUDSettings` / `PomodoroTimer`）。`UISettings` は日常設定、`EditorAdvancedSettings` は高度設定、`TextEffects` は統合済み
 - 仕様書: spec-index.json に 56 エントリ (done 45, removed 10, superseded 1)
 - 残 partial: spec-index 上の `partial` は 0。現行 roadmap 上の残論点は WP-004 Phase 3 と WP-001 中長期枠を別スライスで扱う
-- ドキュメント権限: mainはaccepted H2 head `c37c8ae` と直後のdocumentation-only integration closeoutを含む。integration proofとH2 evidence/provenanceは削除済み（`git show 69f087e:docs/verification/2026-07-25/g3-h2-main-integration.md` / `…/2026-07-21/g3-h2-compact-observation-ingestion.md`）、現行入口は `CURRENT_STATE`。observed packageのbase productは引き続き`889a642`で、post-integration main candidateとは別identity
+- ドキュメント権限: mainはaccepted H2 head `c37c8ae` と直後のdocumentation-only integration closeoutを含む。integration proofとH2 evidence/provenanceは削除済み（`git show 69f087e:docs/verification/2026-07-25/g3-h2-main-integration.md` / `…/2026-07-21/g3-h2-compact-observation-ingestion.md`）、現行入口は `CONTINUATION.md`。observed packageのbase productは引き続き`889a642`で、post-integration main candidateとは別identity
 - 直近 done: G3 H2 compact observation ingestion / main integration、Current-main CI trust recovery、Design Cockpit writing trust dashboard、One-click update launcher、Effect settings writer-facing wording、Command palette Markdown source dev gate、Rich text block align persistence、WP-005 Slice C comparison isolation、Project import recovery continuation proof、WP-SAVELOAD-001 Editor Trust Vertical Slice、First-use Save Help、Chapter Creation Daily Flow、Export Trust Proof、Save / Resume Trust Audit、Local Gadget Mod migration lane closeout、A3 Floating memo command palette限定実験、SP-081、SP-080
 - スコープ整理 (2026-03-23): EPUB/DOCX/画像管理/Canvas/Google Keep/プラグイン正式化/サイドバーP2-3/長期ビジョン7件を除外
 
@@ -57,7 +57,7 @@
 - 無重力メモは **隔離 overlay** のまま進めるため、ガジェット再整理の loadout / sidebar 契約には接続しない。
 - ガジェット再整理は daily writing surface の摩擦低減を優先し、memo lab の見た目実験をブロックしない。
 - どちらのレーンも Reader / command palette / left nav root-category の現行状態モデルを壊さない。
-- 実装完了ごとに `CURRENT_STATE`、仕様や不変条件が変わる場合は `INVARIANTS` / `INTERACTION_NOTES` / `GADGETS` を同期する。
+- 実装完了ごとに `CONTINUATION.md`、仕様や不変条件が変わる場合は `INVARIANTS` / `INTERACTION_NOTES` / `GADGETS` を同期する。
 
 ### 2026-06-15 writing trust lane
 
@@ -71,7 +71,7 @@ Save / Resume Trust Audit と Export Trust Proof により、作家が日常的�
 
 First-use Save Help では、初回空状態、Documents、writing status chip、入出力 menu に短い補助だけを追加し、本文と章構造はこの端末に自動保存され、保存状態は画面下、TXT/JSON 書き出しは外部退避、JSON 読み込みは戻す導線と読めるようにした。
 
-Remote sync and cross-terminal handoff is recorded in `docs/verification/2026-06-04/remote-sync-cross-terminal-handoff.md`. Restart on another terminal by pulling `main`, confirming `HEAD...origin/main = 0 0`, then reading `CURRENT_STATE` -> `INVARIANTS` -> `INTERACTION_NOTES`.
+Remote sync and cross-terminal handoff is recorded in `docs/verification/2026-06-04/remote-sync-cross-terminal-handoff.md`. Restart on another terminal by pulling `main`, confirming `HEAD...origin/main = 0 0`, then reading `CONTINUATION.md` -> `INVARIANTS` -> `INTERACTION_NOTES`.
 
 Issue #118 / PR #119 meta-review is recorded in `docs/verification/2026-06-05/issue-118-pr-119-meta-review.md`. PR #119 is not a roadmap authority for embed security; it is a stale branch carrying SP-073 PathText freehand drawing already present on `main`, and must not be merged or used as the starting branch for Issue #118.
 
@@ -85,7 +85,7 @@ G3 H2 observation ingestionとmain integrationはaccepted head `c37c8ae` を保�
 
 詳細は [`docs/USER_REQUEST_LEDGER.md`](USER_REQUEST_LEDGER.md) の表を正とする。実装時は **1 user outcome** に絞り、別の意思決定軸を混ぜない。
 
-- **進め方（推奨）**: 台帳の「開発スライスの進め方（推奨）」に従い、スライス完了ごとに `CURRENT_STATE` を更新する
+- **進め方（推奨）**: 台帳の「開発スライスの進め方（推奨）」に従い、スライス完了ごとに `CONTINUATION.md` を更新する
 - **WP-004**: ~~パイプライン差分の E2E 固定~~（session 46 済）。~~Reader 導線の文言・`aria-*` 統一~~（session 46 前後）。~~Phase 3 本線（ジャンルプリセット・シナリオ5 の style 1 項目）~~（session 76: `reader-genre-preset` に computed style 1 件）。typography 等の残差・手動パックは [`WP004_PHASE3_PARITY_AUDIT.md`](WP004_PHASE3_PARITY_AUDIT.md) に従う（読者確認は **再生オーバーレイ** 経路）
 - **WP-001**: ~~コマンドパレットのモード切替後フォーカス~~（session 46 済）。~~狭幅ツールバー折り返し・余白~~（session 48: CSS + geometry E2E 強化）。~~アシスト／メタ系ガジェットの発見性~~（session 72 実施）。~~サイドバー「編集」カテゴリの情報密度~~（session 73: カテゴリ見出し）。~~ロードアウトプリセットとガジェット既定の整合~~（session 75 実施）。~~編集カテゴリの個別ガジェット説明（B1）~~（session 84 実施）。~~他カテゴリ（assist / advanced）のガジェット説明整理~~（session 86 実施）。~~assist/advanced のコマンドパレット導線（`gadget-assist` / `gadget-advanced` + E2E）~~（session 88 実施）。~~Focus パネル UI 摩擦 6 件（エッジホバー即応化 + overlay 化 + セクション折りたたみ廃止 + 見出しメッセージ撤去 + 下部 UI 撤去 + 「新しい章」ボタン配置）~~（session 91 実施、Electron 再ビルド完了）。**ステータス（session 91）**: 監視モードで 1 件復帰消化後、再び監視モードへ。**ユーザーが体感で新規の摩擦を特定した時のみ** 1 outcome に昇格してスライス化する
 - **WP-005（session 94 起票）**: プレビュー・比較ツール再設計。スライスA/B/C は done: 分割ビュー比較の公開入口を退避し、MD プレビューを実表示の rich-preview surface として戻し、比較 route を command palette / sidebar / MD preview / Reader から隔離した。将来比較を扱う場合は専用比較 surface または別ファイル比較として新規に選定する。詳細は [`USER_REQUEST_LEDGER.md`](USER_REQUEST_LEDGER.md) の WP-005 行

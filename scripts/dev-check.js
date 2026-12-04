@@ -452,19 +452,15 @@ async function loadCssWithImports(url) {
     // プロジェクトルール文書の存在チェック
     const agentsMdPath = path.join(__dirname, '..', 'AGENTS.md');
     const claudeMdPath = path.join(__dirname, '..', 'CLAUDE.md');
-    const currentStatePath = path.join(
-      __dirname,
-      '..',
-      'docs',
-      'CURRENT_STATE.md',
-    );
+    // 状態文書はルート直下の CONTINUATION.md 1本（共通規則「状態文書」）
+    const currentStatePath = path.join(__dirname, '..', 'CONTINUATION.md');
     const okAgentsMd = fs.existsSync(agentsMdPath);
     const okClaudeMd = fs.existsSync(claudeMdPath);
     const okCurrentState = fs.existsSync(currentStatePath);
     console.log('CHECK AGENTS.md ->', okAgentsMd ? 'OK' : 'NG');
     console.log('CHECK CLAUDE.md ->', okClaudeMd ? 'OK' : 'NG');
     console.log(
-      'CHECK docs/CURRENT_STATE.md ->',
+      'CHECK CONTINUATION.md ->',
       okCurrentState ? 'OK' : 'NG',
     );
 
@@ -495,32 +491,37 @@ async function loadCssWithImports(url) {
       mkdocsSrc = fs.readFileSync(mkdocsPath, 'utf-8');
     } catch (_) { /* handled below */ }
 
-    const liveStartCount = (
-      currentStateSrc.match(/<!-- CURRENT_STATE_LIVE_START -->/g) || []
-    ).length;
-    const liveEndCount = (
-      currentStateSrc.match(/<!-- CURRENT_STATE_LIVE_END -->/g) || []
-    ).length;
+    const stateHeadings = [
+      '目標と完成条件',
+      '現在地',
+      '判断待ち',
+      '次の一手',
+      'ブロッカー',
+      '引き継ぎ',
+    ];
+    let headingIndex = 0;
+    for (const line of currentStateSrc.split(/\r?\n/)) {
+      if (
+        headingIndex < stateHeadings.length &&
+        line.startsWith(`## ${stateHeadings[headingIndex]}`)
+      ) {
+        headingIndex += 1;
+      }
+    }
+    const stateHeadingsInOrder = headingIndex === stateHeadings.length;
     const okWorkflowContract =
-      liveStartCount === 1 &&
-      liveEndCount === 1 &&
-      currentStateSrc.indexOf('CURRENT_STATE_LIVE_START') <
-        currentStateSrc.indexOf('CURRENT_STATE_LIVE_END') &&
+      stateHeadingsInOrder &&
       /supervisor_to_codex\.md/.test(claudeMdSrc) &&
       /# Outcome/.test(supervisorPromptSrc) &&
       /# Autonomy envelope/.test(supervisorPromptSrc) &&
-      /CURRENT_STATE\.md/.test(mkdocsSrc) &&
       /PROJECT_COCKPIT\.md/.test(mkdocsSrc);
     console.log(
       'CHECK supervisor/executor workflow contract ->',
       okWorkflowContract ? 'OK' : 'NG',
       {
-        liveStartCount,
-        liveEndCount,
+        stateHeadingsInOrder,
         promptPresent: !!supervisorPromptSrc,
-        docsNavPresent:
-          /CURRENT_STATE\.md/.test(mkdocsSrc) &&
-          /PROJECT_COCKPIT\.md/.test(mkdocsSrc),
+        docsNavPresent: /PROJECT_COCKPIT\.md/.test(mkdocsSrc),
       },
     );
 
@@ -601,15 +602,15 @@ async function loadCssWithImports(url) {
     const prHasRefs =
       /##\s*参考リンク/.test(prTpl) &&
       /AGENTS\.md/.test(prTpl) &&
-      /docs\/CURRENT_STATE\.md/.test(prTpl);
+      /CONTINUATION\.md/.test(prTpl);
     const bugHasRefs =
       /AGENTS\.md/.test(bugTpl) &&
-      /docs\/CURRENT_STATE\.md/.test(bugTpl);
+      /CONTINUATION\.md/.test(bugTpl);
     const featHasRefs =
       /AGENTS\.md/.test(featTpl) &&
-      /docs\/CURRENT_STATE\.md/.test(featTpl);
+      /CONTINUATION\.md/.test(featTpl);
     const cfgHasAgents = /AGENTS\.md/.test(issueCfg);
-    const cfgHasCurrentState = /docs\/CURRENT_STATE\.md/.test(issueCfg);
+    const cfgHasCurrentState = /CONTINUATION\.md/.test(issueCfg);
     const okTemplates =
       prHasStop &&
       prHasRefs &&

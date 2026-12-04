@@ -1,7 +1,7 @@
 # Turn-Based Development Plan
 
 Status: legacy reading layer (2026-06-15). Not current planning authority. Use
-`CURRENT_STATE.md` live block, `ROADMAP.md`, and `USER_REQUEST_LEDGER.md`.
+`CONTINUATION.md`, `ROADMAP.md`, and `USER_REQUEST_LEDGER.md`.
 
 The current source plan is not primarily turn-count based. [Roadmap](ROADMAP.md) tracks lanes and status, while [User Request Ledger](USER_REQUEST_LEDGER.md) records current requests and next-slice context.
 

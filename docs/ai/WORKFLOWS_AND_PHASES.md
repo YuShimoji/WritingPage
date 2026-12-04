@@ -3,7 +3,7 @@ Ruleset-Version: v21
 Status: canonical
 
 ## Recommended read order on resume / continue / refresh
-1. `docs/CURRENT_STATE.md`
+1. `CONTINUATION.md`
 2. `docs/INVARIANTS.md`
 3. `docs/INTERACTION_NOTES.md`
 4. If choosing work: `docs/USER_REQUEST_LEDGER.md` and `docs/ROADMAP.md`
@@ -13,7 +13,7 @@ Do not begin restart by reading old handoff, health, or runtime-counter document
 
 ## Resume / Continue / Refresh
 ### Resume
-Recover the current fact base from the `CURRENT_STATE` live block first, then
+Recover the current fact base from the `CONTINUATION.md` first, then
 identify the active outcome and bottleneck. Read historical blocks only when the
 current outcome needs that evidence.
 

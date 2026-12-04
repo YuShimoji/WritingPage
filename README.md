@@ -166,18 +166,18 @@ WritingPage/
 - CSSカスタムプロパティにより配色・タイポグラフィを一元管理
 
 - 詳しくは `docs/ARCHITECTURE.md` を参照してください。
-- 現在地と再開手順は `docs/CURRENT_STATE.md`、設計の入口は `docs/ARCHITECTURE.md` と `docs/APP_SPECIFICATION.md` を参照してください。
+- 現在地と再開手順は `CONTINUATION.md`、設計の入口は `docs/ARCHITECTURE.md` と `docs/APP_SPECIFICATION.md` を参照してください。
 
 ## 開発の進め方
 
 - 選択肢駆動（Choices-Driven Development）で意思決定をドキュメント化し、`docs/ROADMAP.md` にフェーズを反映
 - 機能はガジェット/プラグイン単位で疎結合化し、埋め込みモードとの互換性を常に検証
-- タスクは小さく分割し、再開に必要な事実は `docs/CURRENT_STATE.md` に同期
+- タスクは小さく分割し、再開に必要な事実は `CONTINUATION.md` に同期
 - ブランチ運用は `docs/BRANCHING.md`、埋め込みは `docs/EMBED_SDK.md` を参照
 
 ## 開発プロトコル
 
-- 作業の前提と再開手順: `docs/CURRENT_STATE.md`
+- 作業の前提と再開手順: `CONTINUATION.md`
 - エージェント入口: `AGENTS.md`
 - Review Card / 自由文レビュー / long-run autonomy: `docs/OPERATOR_REVIEW_UX.md`
 
@@ -191,7 +191,7 @@ WritingPage/
 
 ## 関連ドキュメント
 
-- `docs/CURRENT_STATE.md` - 現在地の正本
+- `CONTINUATION.md` - 現在地の正本
 - `docs/INVARIANTS.md` - 不変条件・責務境界
 - `docs/INTERACTION_NOTES.md` - UI 状態モデル・手動確認形式
 - `docs/OPERATOR_REVIEW_UX.md` - Review Card・自由文レビュー・long-run autonomy

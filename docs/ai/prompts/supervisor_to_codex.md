@@ -10,7 +10,7 @@
 
 # Why now / current evidence
 - bottleneck: [今の進行を止めている一点]
-- current state: [commit / CURRENT_STATE live block / UI evidence]
+- current state: [commit / CONTINUATION.md / UI evidence]
 - useful references: [必要なファイルだけ]
 
 # Outcome slice
@@ -21,7 +21,7 @@
 
 # Autonomy envelope
 - Codex may decide: [可逆な実装詳細、関連テスト、局所コピー、内部構成など]
-- Codex owns: 調査、実装、関連修正、ローカル検証、CURRENT_STATE live block更新、通常のcommit/push
+- Codex owns: 調査、実装、関連修正、ローカル検証、CONTINUATION.md更新、通常のcommit/push
 - do not stop for: 軽微な報告、ファイル単位の確認、既に示した同一承認
 
 # Implementation decision gate
@@ -40,7 +40,7 @@
 - product behaviorを変えた場合は関連spec/registryも同期する
 
 # Closeout
-- CURRENT_STATEは履歴追記ではなくlive blockを置換する
+- CONTINUATION.mdは履歴追記ではなく置換で更新する
 - 外部statusは手動二重更新せず、構成済みの自動projectionで反映する
 - 完了報告は、成果・workflowへの効果・証拠・残る判断・意味の違う次の入口を自然文で示す
 ```

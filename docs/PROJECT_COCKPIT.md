@@ -1,7 +1,7 @@
 # Project Cockpit
 
 Zen Writer の安定したレビュー入口。**現在地そのものは
-[`CURRENT_STATE.md`](CURRENT_STATE.md) の live block が正本**で、このページには
+[`CONTINUATION.md`](../CONTINUATION.md) が正本**で、このページには
 レビュー面と再現経路だけを置く。日付・active slice・次作業をここへ重複転記しない。
 
 現状、この cockpit は repository 内と local MkDocs からだけ読める。GitHub Wiki は

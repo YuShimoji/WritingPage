@@ -14,18 +14,18 @@ Use it when you want to answer quickly:
 
 | What you need to check | Open first | Then check | What it tells you |
 | --- | --- | --- | --- |
-| Latest restart context and current proof | [Current State](CURRENT_STATE.md) | [User Request Ledger](USER_REQUEST_LEDGER.md), latest files under `docs/verification/` | The latest handoff, current proof anchors, and what not to reopen as active work |
+| Latest restart context and current proof | [Continuation](../CONTINUATION.md) | [User Request Ledger](USER_REQUEST_LEDGER.md), latest files under `docs/verification/` | The latest handoff, current proof anchors, and what not to reopen as active work |
 | Implemented user-facing features | [Feature Registry](FEATURE_REGISTRY.md) | [App Specification](APP_SPECIFICATION.md), files under `docs/specs/` | Feature IDs, status, linked specs, implementation files, and tests where registered |
 | Broad app capability map | [App Specification](APP_SPECIFICATION.md) | [Architecture](ARCHITECTURE.md), [Gadgets](GADGETS.md), [UI Surface and Controls](UI_SURFACE_AND_CONTROLS.md) | The larger product surface and major responsibility boundaries |
 | Future work and progress lanes | [Roadmap](ROADMAP.md) | [User Request Ledger](USER_REQUEST_LEDGER.md) | Candidate work, current lanes, and unresolved user requests |
-| Save/load/import/export trust work | [Editor Trust Workflow](EDITOR_TRUST_WORKFLOW.md) | [Current State](CURRENT_STATE.md), relevant verification notes | The current writing trust vertical slice and its validation anchors |
-| Agent reports and review flow | [Operator Review UX](OPERATOR_REVIEW_UX.md) | [Status and Handoff](ai/STATUS_AND_HANDOFF.md), [Interaction Notes](INTERACTION_NOTES.md), [Operator Workflow](OPERATOR_WORKFLOW.md) | How Review Cards, freeform review intake, Review Debt, and long-run checkpoints should work |
+| Save/load/import/export trust work | [Editor Trust Workflow](EDITOR_TRUST_WORKFLOW.md) | [Continuation](../CONTINUATION.md), relevant verification notes | The current writing trust vertical slice and its validation anchors |
+| Agent reports and review flow | [Operator Review UX](OPERATOR_REVIEW_UX.md) | [Status Semantics](ai/STATUS_SEMANTICS.md), [Interaction Notes](INTERACTION_NOTES.md), [Operator Workflow](OPERATOR_WORKFLOW.md) | How Review Cards, freeform review intake, Review Debt, and long-run checkpoints should work |
 | Screenshot and visual proof status | [Visual Evidence Index](VISUAL_EVIDENCE_INDEX.md) | [Testing](TESTING.md), historical verification notes | Whether there is a current committed screenshot set and where generated captures are written |
 | Local browser reading and translation checks | [Local Docs View Home](index.md) | `mkdocs.yml` navigation | How to open the local tree view and use browser page translation as a temporary aid |
 
 ## What Is Currently Easy To See
 
-Past implementation work is mostly discoverable through [Feature Registry](FEATURE_REGISTRY.md), [Roadmap](ROADMAP.md), [Current State](CURRENT_STATE.md), and the dated verification notes under `docs/verification/`.
+Past implementation work is mostly discoverable through [Feature Registry](FEATURE_REGISTRY.md), [Roadmap](ROADMAP.md), [Continuation](../CONTINUATION.md), and the dated verification notes under `docs/verification/`.
 
 The strongest item-by-item view is [Feature Registry](FEATURE_REGISTRY.md). It records user-facing features with linked specs, implementation files, focused tests, and proof notes. It also explicitly notes that some existing or legacy features are still being migrated into the registry, so it should be read as the current feature index, not as a guaranteed complete inventory of every historical capability.
 

@@ -38,5 +38,5 @@ Playwright E2E・単体テスト・手動検証の**責務分界**を明示す�
 ## 関連
 
 - `docs/FEATURE_REGISTRY.md`
-- `docs/CURRENT_STATE.md`（検証結果セクション）
+- `CONTINUATION.md`（検証結果セクション）
 - `e2e/helpers.js`（共通ヘルパー）

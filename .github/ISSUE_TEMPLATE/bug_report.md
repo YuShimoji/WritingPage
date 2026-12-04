@@ -34,6 +34,6 @@ assignees: ''
 ## 参考リンク
 
 - AGENTS.md
-- docs/CURRENT_STATE.md
+- CONTINUATION.md
 
 ## 追加情報

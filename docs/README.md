@@ -6,14 +6,14 @@ v0.3.32 / 2026-04-06
 
 | ドキュメント | 内容 |
 |-------------|------|
-| [CURRENT_STATE](CURRENT_STATE.md) | 現在地の正本。Snapshot・**ドキュメント地図**・検証結果・優先課題 |
+| [CONTINUATION](../CONTINUATION.md) | 現在地の正本（ルート直下）。判断待ち・次の一手・検証結果 |
 | [APP_SPECIFICATION](APP_SPECIFICATION.md) | アプリ仕様書（機能一覧・技術仕様・制限事項） |
 | [APP_LAUNCH_GUIDE](APP_LAUNCH_GUIDE.md) | 起動手順書（Web/Electron/PWA） |
 
 注記:
 
 - `docs/spec-index.json` は historical entry を含む。missing file があっても直ちに異常ではない
-- **セッション・検証・再開手順の正本は `CURRENT_STATE.md`**。旧再開・健康・カウンター文書は削除済み
+- **セッション・検証・再開手順の正本は `CONTINUATION.md`**。旧再開・健康・カウンター文書は削除済み
 - 旧 planning / checklist / workflow-profile stub は削除済み。現在の作業選定・受け入れ確認・報告形式は正本 docs だけを見る
 
 ## アーキテクチャ・設計
@@ -50,7 +50,7 @@ v0.3.32 / 2026-04-06
 |-------------|------|
 | [ROADMAP](ROADMAP.md) | ロードマップ（Priority A-D の開発計画） |
 | [../AGENTS](../AGENTS.md) | AI adapter・最小 read order |
-| [CURRENT_STATE](CURRENT_STATE.md) | 再開手順・参照順 |
+| [CONTINUATION](../CONTINUATION.md) | 再開手順・参照順 |
 | [OPERATOR_REVIEW_UX](OPERATOR_REVIEW_UX.md) | review / autonomy 運用 |
 
 ## インフラ

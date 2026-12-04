@@ -6,7 +6,7 @@ SP-081 の旧エディタ再構築メモは、現行の統合シェル UI と ch
 
 現在判断に使う正本:
 
-- `docs/CURRENT_STATE.md`
+- `CONTINUATION.md`
 - `docs/INVARIANTS.md`
 - `docs/INTERACTION_NOTES.md`
 - `docs/UI_SURFACE_AND_CONTROLS.md`
