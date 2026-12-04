@@ -107,4 +107,4 @@
 
 Windows版 0.3.32（Electron 35.7.5、x64）の通常表示で、表示中の章末を保存しても章レコードに入らず、書き出しも旧本文になる問題を修正。隔離プロファイルで「受付」の原稿を編集・保存・終了し、再起動後の章本文と書き出しJSONに変更が残ることを確認した。対象外の章レコード・話者・分岐・ルビを保持し、Studioの「書類を出す → 帰る」「帰る」の両経路が改訂後の結末に到達した。[回帰試験](../e2e/export-trust.spec.js)
 
-固定経路のReader表示では、左右の吹き出し・場所・手帳3件・依頼完了・編集への復帰をブラウザで確認済み。2026-12-01 に `wp-ng-0.3`（Story Wiki エントリと章 `stageId`/`archetype`/`place` メタ情報、非破壊マージ `mergeContractIntoProject`、`upsertStoryWikiEntries`）を追加し、`wiki` / `chapterMeta` なしの原稿では引き続き `wp-ng-0.2` 互換出力を保つ。[3プロジェクトの申し送り](https://github.com/YuShimoji/NarrativeGen/blob/main/HANDOVER.md#unitychatnovelgamewritingpageとの接続)
+固定経路のReader表示では、左右の吹き出し・場所・手帳3件・依頼完了・編集への復帰をブラウザで確認済み。2026-12-01 に `wp-ng-0.3`（Story Wiki エントリと章 `stageId`/`archetype`/`place` メタ情報、非破壊マージ `mergeContractIntoProject`、`upsertStoryWikiEntries`）を追加し、`wiki` / `chapterMeta` なしの原稿では引き続き `wp-ng-0.2` 互換出力を保つ。[3プロジェクトの申し送り](https://github.com/YuShimoji/NarrativeGen/blob/main/docs/OPERATOR_WORKFLOW.md#unitychatnovelgamewritingpageとの接続)
